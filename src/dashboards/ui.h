@@ -1,0 +1,92 @@
+#pragma once
+// Interne aux tableaux de bord : description d'un tableau et outils LVGL communs
+#include <lvgl.h>
+#include "../outgauge.h"
+
+namespace Dashboard {
+
+// Un tableau de bord. Un seul existe a la fois en memoire : build() cree ses objets sur l'ecran
+// LVGL vide, et ils sont tous detruits quand on change de tableau
+struct Layout {
+  const char* id;    // cle enregistree en memoire flash : ne pas la modifier
+  const char* name;  // nom affiche dans l'interface web
+  void (*build)();
+  void (*render)(const OutGauge::Data& data, uint32_t nowMs);
+  void (*reset)();   // fin de partie : oublie le regime maximal
+};
+
+extern const Layout SPORT;              // sport.cpp
+extern const Layout PORSCHE_911;        // 911.cpp
+extern const Layout PORSCHE_911_SPEED;  // 911.cpp, vitesse au centre
+extern const Layout BMW;                // bmw.cpp
+extern const Layout DIGIFIZ;            // digifiz.cpp
+
+// Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
+// Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &DIGIFIZ};
+inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
+
+namespace Ui {
+
+// Polices Adafruit GFX (un bit par pixel, nettes sur des LED) ; icones : a et b clignotants,
+// c frein a main, d feux de route, e thermometre, f pompe a essence
+extern const lv_font_t fontTiny, fontIcons, fontSpeed, fontGear, fontGearSmall;
+
+static const uint32_t WHITE = 0xFFFFFF;
+static const uint32_t GREY = 0x808080;
+static const uint32_t OFF = 0x202020;  // voyants eteints et fond des jauges
+static const uint32_t RED = 0xFF0000;
+static const uint32_t AMBER = 0xFF8000;
+static const uint32_t GREEN = 0x00FF00;
+static const uint32_t BLUE = 0x0050FF;
+static const uint32_t CYAN = 0x00A0FF;
+
+// OutGauge ne transmet pas le regime maximal du moteur : on part de cette valeur,
+// relevee si le moteur la depasse
+static const float DEFAULT_MAX_RPM = 7000;
+static const float RED_ZONE = 0.9f;  // debut de la zone rouge, par rapport au regime maximal
+
+// Les mises a jour sans effet sont ignorees : LVGL redessinerait sinon la zone pour rien
+void setText(lv_obj_t* label, const char* text);
+void setTextColor(lv_obj_t* label, uint32_t color);
+void setFill(lv_obj_t* obj, uint32_t color);
+
+lv_obj_t* makeText(int x, int y, int w, const lv_font_t& font, uint32_t color, lv_text_align_t align, const char* text);
+lv_obj_t* makeDot(int x, int y, int size, uint32_t color);
+// Disque plein de diametre size, cercle d'un liseret si border > 0
+lv_obj_t* makeDisc(int x, int y, int size, uint32_t fill, int border, uint32_t borderColor);
+lv_obj_t* makeLine(int width, uint32_t color);
+
+// Fenetre LCD : rectangle plein aux coins arrondis
+lv_obj_t* makeBox(int x, int y, int w, int h, uint32_t fill);
+
+// Echelle ronde sans arc ni chiffres : graduations de couleur color, une grande tous les majorEvery,
+// longues de major (grandes) et minor (petites) pixels
+lv_obj_t* makeScale(int x, int y, int size, int rotation, int sweep, int ticks, int majorEvery, int major, int minor,
+                    uint32_t color);
+// Section coloree d'une echelle : graduations et chiffres si ticks, arc si arcWidth > 0
+lv_scale_section_t* addSection(lv_obj_t* scale, uint32_t color, int arcWidth, bool ticks);
+
+// Aiguille tournant autour de (cx, cy) ; angle en degres, 0 = 3 heures, sens horaire (comme LVGL)
+struct Needle {
+  lv_obj_t* line;
+  int length;
+  int angle;
+  lv_point_precise_t points[2];  // LVGL garde ce pointeur : la structure ne doit pas bouger
+};
+void makeNeedle(Needle& needle, int cx, int cy, int length, int width, uint32_t color);
+void pointNeedle(Needle& needle, int angle);
+
+// Graduations, chiffres (en milliers) et zone rouge d'un compte-tours selon maxRpm.
+// Renvoie la fin de l'echelle en tr/min
+struct TachLabels {
+  char text[12][4];
+  const char* list[13];
+};
+int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, TachLabels& labels, bool labelZero);
+
+// Texte du rapport : R, N, 1, 2...
+void gearText(int gear, char* text, size_t size);
+
+}  // namespace Ui
+}  // namespace Dashboard

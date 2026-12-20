@@ -1,0 +1,152 @@
+# Sim racing car clusters
+
+Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit le cadran depuis une page web.
+
+![Tableau 911](docs/911.png)
+
+## Les cadrans
+
+Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)), avec les mêmes données pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
+
+### Sport
+
+![Sport](docs/sport.png)
+
+Un compte-tours à aiguille sur la dalle de gauche, avec le rapport engagé en grand (vert au point mort, rouge en marche arrière). Sur la dalle de droite :
+
+- 8 LED de passage de rapport (vertes, orange puis rouges) : une de plus tous les 5 % du régime maximal à partir de 60 %. Toutes clignotent quand le jeu demande de passer le rapport supérieur ;
+- la vitesse en gros chiffres et la pression du turbo (si le véhicule en a un) ;
+- trois petites jauges : essence, eau, huile. Elles passent au rouge en réserve ou en surchauffe.
+
+### 911
+
+![911](docs/911.png)
+
+Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent, le grand au centre et devant, avec des aiguilles orange.
+
+- **à gauche**, le compteur de vitesse, et dessous un écran LCD orange avec la vitesse en chiffres ;
+- **au centre**, le compte-tours, avec le rapport engagé dans sa fenêtre LCD. Le rapport clignote en rouge quand il faut monter un rapport ;
+- **à droite**, la température d'eau (en haut) et l'essence (à droite), puis l'heure dans le LCD, mise à l'heure par Internet (NTP, heure de Paris).
+
+### 911 vitesse au centre
+
+![911 vitesse au centre](docs/911-speed.png)
+
+Le même tableau avec les deux grands cadrans échangés : la vitesse au centre, le régime à gauche.
+
+### BMW M3
+
+![BMW M3](docs/bmw.png)
+
+Inspiré du combiné de la M3 E46 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
+
+Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 90 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
+
+### Digifiz (années 80)
+
+![Digifiz](docs/digifiz.png)
+
+Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert où les segments éteints restent visibles en fantôme.
+
+- en haut, le compte-tours en barregraphe qui monte en courbe, avec sa zone rouge ;
+- au centre, le rapport (à gauche) et la vitesse en chiffres 7 segments ;
+- à droite, la température d'eau en barregraphe vertical (jaune à froid, rouge en surchauffe) ;
+- en bas, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
+
+### Commun à tous les cadrans
+
+- **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre.
+- **Échelle du compte-tours** : le jeu ne transmet pas le régime maximal du moteur. L'échelle part de 7 000 tr/min et s'agrandit dès que le moteur dépasse ce régime. La zone rouge commence à 90 % du régime le plus haut atteint. L'échelle revient à sa valeur de départ à la fin de la partie.
+- **Alertes** : eau à 110 °C ou plus, huile à 130 °C ou plus, essence sous 10 %.
+
+## Comment ça fonctionne
+
+```mermaid
+flowchart LR
+  jeu["BeamNG.drive<br/>(PC)"] -- "UDP, port 4444<br/>protocole OutGauge" --> rx
+  subgraph esp["ESP32"]
+    rx["outgauge.cpp<br/>réception, décodage"] --> dash["dashboard.cpp<br/>cadran choisi (LVGL)"]
+    web["web.cpp<br/>page de choix"] -- "choix enregistré<br/>en flash" --> dash
+  end
+  dash -- "zones modifiées" --> dalles["2 dalles HUB75<br/>64×64"]
+  tel["Téléphone / PC"] -- "http://IP de la carte" --> web
+```
+
+1. **Télémétrie.** BeamNG.drive envoie en continu des paquets UDP au format *OutGauge* : vitesse, régime, rapport, turbo, températures, essence, pédales et voyants. [outgauge-decode.cpp](src/outgauge-decode.cpp) vérifie le paquet, le convertit (m/s en km/h, numérotation des rapports…) et borne les valeurs aberrantes. [outgauge.cpp](src/outgauge.cpp) lit tous les paquets en attente et ne garde que le plus récent.
+2. **Dessin.** Chaque cadran est construit avec [LVGL](https://lvgl.io) : échelles, aiguilles, textes, disques. À chaque paquet, le cadran met à jour ses objets, et LVGL ne redessine que les zones qui ont changé. Ces zones sont recopiées pixel par pixel sur les dalles. Les chiffres utilisent les polices d'Adafruit GFX (un bit par pixel), plus nettes sur des LED que les polices lissées de LVGL.
+3. **Choix du cadran.** La page web de la carte affiche un bouton par cadran. Le choix est enregistré en mémoire flash (NVS) et retrouvé au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
+4. **Hors partie.** Au démarrage, la carte affiche son adresse IP. Quand le jeu n'envoie plus rien depuis 3 secondes, un écran d'attente rappelle l'adresse et le port à saisir dans le jeu. Un cadran choisi sur la page web hors partie s'affiche 5 secondes avec des valeurs moteur arrêté, pour avoir un aperçu.
+
+### Contraintes de mémoire
+
+L'ESP32 utilisé n'a pas de PSRAM, et il ne reste qu'environ 60 Ko de RAM une fois l'écran et le WiFi démarrés. D'où plusieurs choix, commentés dans le code :
+
+- couleurs sur 6 bits par composante (`PIXEL_COLOR_DEPTH_BITS=6`) et un seul tampon d'affichage, au lieu de deux ;
+- LVGL réduit au strict nécessaire ([include/lv_conf.h](include/lv_conf.h)) : pas de thème, mémoire prise à la demande, tampon de dessin d'un quart d'écran ;
+- le Digifiz dessine ses ~80 segments avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM.
+
+## Matériel
+
+- une carte ESP32 classique (`esp32dev`), sans PSRAM ;
+- deux dalles LED RGB HUB75 64×64 (puce FM6126A), chaînées côte à côte : 128×64 pixels ;
+- une alimentation 5 V dimensionnée pour les dalles.
+
+Le câblage est celui par défaut de la bibliothèque [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA), avec la ligne d'adresse **E sur le GPIO 32** (obligatoire pour les dalles 64 lignes). La luminosité est fixe (40/255), réglable dans [src/main.cpp](src/main.cpp).
+
+## Installation
+
+Le projet se compile avec [PlatformIO](https://platformio.org).
+
+1. Copier [include/secrets.example.h](include/secrets.example.h) en `include/secrets.h` et y mettre le nom et le mot de passe du WiFi. Ce fichier n'est pas versionné.
+2. Brancher l'ESP32 en USB et téléverser :
+   ```
+   pio run -t upload
+   ```
+   Le premier téléversement se fait forcément en USB, de même qu'un changement de table de partitions (`min_spiffs.csv`).
+3. Les fois suivantes, la mise à jour peut se faire en WiFi (OTA) :
+   ```
+   pio run -e ota -t upload
+   ```
+   La carte s'annonce sous le nom `sim-racing-car-clusters.local`. Si ce nom ne répond pas, ajouter `--upload-port` suivi de l'adresse IP affichée au démarrage.
+4. Dans BeamNG.drive, activer **OutGauge** dans les options du jeu et y saisir l'adresse IP de la carte et le port **4444**. L'écran d'attente de la carte affiche les deux.
+5. Pour changer de cadran, ouvrir `http://<adresse IP de la carte>/` (ou `http://sim-racing-car-clusters.local/`) depuis un téléphone ou un PC du même réseau.
+
+## Ajouter un cadran
+
+1. Créer un fichier dans [src/dashboards/](src/dashboards/) sur le modèle des autres. Il définit une `Layout` avec :
+   - un identifiant, enregistré en flash (ne plus le changer ensuite) ;
+   - le nom affiché sur la page web ;
+   - trois fonctions : `build()` crée les objets LVGL, `render()` les met à jour à chaque paquet, `reset()` est appelée en fin de partie.
+2. La déclarer dans [src/dashboards/ui.h](src/dashboards/ui.h) et l'ajouter à la liste `LAYOUTS` du même fichier. L'ordre de cette liste est celui de la page web, et le premier cadran est affiché par défaut. La carte et l'aperçu sur PC utilisent tous les deux cette liste.
+3. Générer son aperçu (voir ci-dessous) et lui ajouter une section dans ce README.
+
+[ui.h](src/dashboards/ui.h) fournit des outils communs : polices, couleurs, aiguilles, échelles rondes, compte-tours à échelle automatique, fenêtres LCD.
+
+## Générer les aperçus
+
+Les images de ce README sont produites par [tools/preview/](tools/preview/). Ce petit programme compile les fichiers de `src/dashboards/` tels quels avec LVGL sur PC, leur envoie des données de conduite fixes, puis enregistre chaque image 128×64 en PNG avec un rendu « LED ».
+
+```
+pio pkg install                            # une fois : télécharge LVGL et Adafruit GFX
+python tools/preview/generate.py           # écrit docs/<identifiant>.png pour chaque cadran
+python tools/preview/generate.py 911 bmw   # seulement ces cadrans
+```
+
+La commande `pio run -t previews` fait la même chose. On la trouve aussi dans la barre latérale de PlatformIO : *Project Tasks › esp32-dev › Custom › Apercus des cadrans*.
+
+Avec Claude Code, le skill `dashboard-previews` ([.claude/skills/](.claude/skills/dashboard-previews/SKILL.md)) régénère les images, les vérifie une à une et met à jour ce README.
+
+Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang ailleurs. Le script Python n'a aucune dépendance. Les données utilisées sont dans `drivingData()` de [preview.cpp](tools/preview/preview.cpp), et l'heure est fixée à 14:32.
+
+## Organisation du code
+
+| Fichier | Rôle |
+|---|---|
+| [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
+| [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
+| [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`) et les outils communs (`ui`) |
+| [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
+| [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
+| [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
+| [tools/preview/](tools/preview/) | Aperçus des cadrans sur PC |
