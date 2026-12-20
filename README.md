@@ -40,7 +40,7 @@ Le même tableau avec les deux grands cadrans échangés : la vitesse au centre,
 
 Inspiré du combiné de la M3 E46 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
 
-Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 90 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
+Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
 
 ### Digifiz (années 80)
 
@@ -52,6 +52,16 @@ Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert o
 - au centre, le rapport (à gauche) et la vitesse en chiffres 7 segments ;
 - à droite, la température d'eau en barregraphe vertical (jaune à froid, rouge en surchauffe) ;
 - en bas, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
+
+### Corvette C4
+
+![Corvette C4](docs/c4.png)
+
+Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregraphes faits de fines barres horizontales qui montent en penchant vers la droite, et des chiffres orange dont les segments éteints restent visibles en fantôme.
+
+- **à gauche**, la vitesse en barregraphe (0 à 240 km/h) et en chiffres ;
+- **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
+- **à droite**, le compte-tours en barregraphe avec sa zone rouge, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
 
 ### Commun à tous les cadrans
 
@@ -83,7 +93,7 @@ L'ESP32 utilisé n'a pas de PSRAM, et il ne reste qu'environ 60 Ko de RAM une fo
 
 - couleurs sur 6 bits par composante (`PIXEL_COLOR_DEPTH_BITS=6`) et un seul tampon d'affichage, au lieu de deux ;
 - LVGL réduit au strict nécessaire ([include/lv_conf.h](include/lv_conf.h)) : pas de thème, mémoire prise à la demande, tampon de dessin d'un quart d'écran ;
-- le Digifiz dessine ses ~80 segments avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM.
+- le Digifiz et la Corvette C4 dessinent leurs segments (barres, chiffres 7 segments : jusqu'à ~180) avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM. Ce moteur de segments (`Ui::Segments`) et son tableau sont communs aux deux cadrans.
 
 ## Matériel
 
@@ -120,7 +130,7 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
 2. La déclarer dans [src/dashboards/ui.h](src/dashboards/ui.h) et l'ajouter à la liste `LAYOUTS` du même fichier. L'ordre de cette liste est celui de la page web, et le premier cadran est affiché par défaut. La carte et l'aperçu sur PC utilisent tous les deux cette liste.
 3. Générer son aperçu (voir ci-dessous) et lui ajouter une section dans ce README.
 
-[ui.h](src/dashboards/ui.h) fournit des outils communs : polices, couleurs, aiguilles, échelles rondes, compte-tours à échelle automatique, fenêtres LCD.
+[ui.h](src/dashboards/ui.h) fournit des outils communs : polices, couleurs, aiguilles, échelles rondes, compte-tours à échelle automatique, fenêtres LCD, segments d'afficheur (barregraphes, chiffres 7 segments).
 
 ## Générer les aperçus
 
@@ -145,7 +155,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |

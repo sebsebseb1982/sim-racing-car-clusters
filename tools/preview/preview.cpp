@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
     if (!wanted(layout, argc, argv)) continue;
     lv_obj_clean(lv_screen_active());
     layout->build();
-    // Quelques minutes de route a 0,9 s d'intervalle : le compteur de trajet du Digifiz avance
+    // Quelques minutes de route a 0,9 s d'intervalle : les compteurs de trajet (Digifiz, C4) avancent
     for (int i = 0; i < 200; i++) {
       tickMs += 900;
       layout->render(data, tickMs);

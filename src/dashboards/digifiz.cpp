@@ -1,7 +1,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <lvgl_private.h>  // zone en cours de dessin (lv_layer_t)
 #include <time.h>
 #include "ui.h"
 
@@ -10,8 +9,7 @@
 //   en haut : compte-tours en barregraphe montant en courbe, chiffres dessous, zone rouge
 //   au centre : vitesse en gros chiffres 7 segments, rapport a gauche ; a droite, eau en barregraphe
 //   en bas : voyants, puis quatre petites fenetres : trajet, heure, huile, essence (R rouge en reserve)
-// Les ~80 segments sont dessines par un seul objet LVGL (une centaine d'objets ne tiendrait pas en RAM) ;
-// seuls ceux qui changent de couleur sont redessines.
+// Les ~80 segments sont dessines par Ui::Segments (un seul objet LVGL pour tous).
 namespace Dashboard {
 namespace Digifiz {
 using namespace Ui;
@@ -22,69 +20,14 @@ static const uint32_t RED_ON = 0xFF2020, RED_GHOST = 0x280000;
 static const uint32_t YELLOW_ON = 0xFFD000, YELLOW_GHOST = 0x282000;
 static const uint32_t BOX_BG = 0x001A0A;
 
-// ---- Segments ----
-
-static const int MAX_SEGMENTS = 80;
-static lv_area_t segArea[MAX_SEGMENTS];
-static uint32_t segColor[MAX_SEGMENTS];
-static int segCount;
-static lv_obj_t* canvas;  // l'objet qui les dessine, sur tout l'ecran
-
-static int addSegment(int x, int y, int w, int h, uint32_t color) {
-  if (segCount == MAX_SEGMENTS) return MAX_SEGMENTS - 1;  // ne doit pas arriver : augmenter MAX_SEGMENTS
-  segArea[segCount] = {x, y, x + w - 1, y + h - 1};
-  segColor[segCount] = color;
-  return segCount++;
-}
-
-static void setSegment(int i, uint32_t color) {
-  if (segColor[i] == color) return;
-  segColor[i] = color;
-  lv_obj_invalidate_area(canvas, &segArea[i]);
-}
-
-static void drawSegments(lv_event_t* e) {
-  lv_layer_t* layer = lv_event_get_layer(e);
-  lv_draw_rect_dsc_t dsc;
-  lv_draw_rect_dsc_init(&dsc);
-  dsc.bg_opa = LV_OPA_COVER;
-  for (int i = 0; i < segCount; i++) {
-    // Chaque rectangle cree une tache de dessin : on saute ceux hors de la zone redessinee
-    if (!lv_area_is_on(&segArea[i], &layer->_clip_area)) continue;
-    dsc.bg_color = lv_color_hex(segColor[i]);
-    lv_draw_rect(layer, &dsc, &segArea[i]);
-  }
-}
-
-// ---- Chiffres 7 segments : a (haut), b, c, d (bas), e, f, g (milieu) ----
+// ---- Chiffres 7 segments ----
 
 static const int DIGIT_W = 12, DIGIT_H = 22, STROKE = 2;
 
-static int addDigit(int x, int y) {
-  const int half = (DIGIT_H - 3 * STROKE) / 2;
-  int first = addSegment(x + STROKE, y, DIGIT_W - 2 * STROKE, STROKE, VFD_GHOST);  // a
-  addSegment(x + DIGIT_W - STROKE, y + STROKE, STROKE, half, VFD_GHOST);              // b
-  addSegment(x + DIGIT_W - STROKE, y + 2 * STROKE + half, STROKE, half, VFD_GHOST);   // c
-  addSegment(x + STROKE, y + DIGIT_H - STROKE, DIGIT_W - 2 * STROKE, STROKE, VFD_GHOST);  // d
-  addSegment(x, y + 2 * STROKE + half, STROKE, half, VFD_GHOST);                       // e
-  addSegment(x, y + STROKE, STROKE, half, VFD_GHOST);                                  // f
-  addSegment(x + STROKE, y + STROKE + half, DIGIT_W - 2 * STROKE, STROKE, VFD_GHOST);  // g
-  return first;
-}
-
-static uint8_t sevenSegments(char c) {
-  static const uint8_t DIGITS[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
-  if (c >= '0' && c <= '9') return DIGITS[c - '0'];
-  if (c == 'r') return 0x50;  // e, g
-  if (c == 'n') return 0x54;  // c, e, g
-  if (c == '-') return 0x40;
-  return 0;
-}
-
-static void showDigit(int first, char c, uint32_t on) {
-  uint8_t bits = sevenSegments(c);
-  for (int s = 0; s < 7; s++) setSegment(first + s, bits & (1 << s) ? on : VFD_GHOST);
-}
+static int addSegment(int x, int y, int w, int h, uint32_t color) { return Segments::add(x, y, w, h, color); }
+static void setSegment(int i, uint32_t color) { Segments::set(i, color); }
+static int addDigit(int x, int y) { return Segments::addDigit(x, y, DIGIT_W, DIGIT_H, STROKE, VFD_GHOST); }
+static void showDigit(int first, char c, uint32_t on) { Segments::showDigit(first, c, on, VFD_GHOST); }
 
 // ---- Geometrie ----
 
@@ -136,13 +79,9 @@ static lv_obj_t* makeBoxText(int x, int w, lv_text_align_t align, const char* te
 }
 
 static void build() {
-  segCount = 0;
-  canvas = lv_obj_create(lv_screen_active());
-  lv_obj_set_pos(canvas, 0, 0);
-  lv_obj_set_size(canvas, lv_pct(100), lv_pct(100));
-  lv_obj_add_event_cb(canvas, drawSegments, LV_EVENT_DRAW_MAIN, nullptr);
+  Segments::begin();
 
-  firstBar = segCount;
+  firstBar = Segments::count();
   for (int i = 0; i < BARS; i++) {
     int h = barHeight(i);
     addSegment(barX(i), barBottom(i) - h + 1, 2, h, VFD_GHOST);
@@ -150,13 +89,13 @@ static void build() {
   for (int k = 0; k < MAX_LABELS; k++) labels[k] = makeText(0, 0, 8, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "");
   makeText(98, 2, 20, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "x1000");
 
-  firstGear = segCount;
+  firstGear = Segments::count();
   for (int i = 0; i < GEAR_DIGITS; i++) addDigit(4 + i * 15, 27);
-  firstSpeed = segCount;
+  firstSpeed = Segments::count();
   for (int i = 0; i < SPEED_DIGITS; i++) addDigit(46 + i * 16, 27);
   makeText(93, 44, 16, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "KM/H");
 
-  firstWater = segCount;
+  firstWater = Segments::count();
   for (int j = 0; j < WATER_SEGMENTS; j++) {
     uint32_t ghost = j < 2 ? YELLOW_GHOST : j >= WATER_SEGMENTS - 2 ? RED_GHOST : VFD_GHOST;
     addSegment(120, 44 - 4 * j, 6, 3, ghost);

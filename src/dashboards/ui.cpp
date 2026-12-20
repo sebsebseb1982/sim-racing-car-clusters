@@ -4,6 +4,7 @@
 #include <Fonts/FreeSansBold9pt7b.h>
 #include <Fonts/TomThumb.h>
 #include <limits.h>
+#include <lvgl_private.h>  // zone en cours de dessin (lv_layer_t)
 #include <stdio.h>
 #include <string.h>
 #include "ui.h"
@@ -239,6 +240,87 @@ void gearText(int gear, char* text, size_t size) {
   else if (gear == 0) snprintf(text, size, "N");
   else snprintf(text, size, "%d", gear);
 }
+
+// ---- Segments ----
+
+namespace Segments {
+
+// 8 octets par segment : l'ecran tient sur un octet par coordonnee
+struct Segment {
+  uint8_t x1, y1, x2, y2;
+  uint32_t color;
+};
+static const int MAX = 200;
+static Segment segments[MAX];
+static int used;
+static lv_obj_t* canvas;  // l'objet qui les dessine, sur tout l'ecran
+
+static lv_area_t areaOf(const Segment& s) { return {s.x1, s.y1, s.x2, s.y2}; }
+
+static void draw(lv_event_t* e) {
+  lv_layer_t* layer = lv_event_get_layer(e);
+  lv_draw_rect_dsc_t dsc;
+  lv_draw_rect_dsc_init(&dsc);
+  dsc.bg_opa = LV_OPA_COVER;
+  for (int i = 0; i < used; i++) {
+    // Chaque rectangle cree une tache de dessin : on saute ceux hors de la zone redessinee
+    lv_area_t area = areaOf(segments[i]);
+    if (!lv_area_is_on(&area, &layer->_clip_area)) continue;
+    dsc.bg_color = lv_color_hex(segments[i].color);
+    lv_draw_rect(layer, &dsc, &area);
+  }
+}
+
+void begin() {
+  used = 0;
+  canvas = lv_obj_create(lv_screen_active());
+  lv_obj_set_pos(canvas, 0, 0);
+  lv_obj_set_size(canvas, lv_pct(100), lv_pct(100));
+  lv_obj_add_event_cb(canvas, draw, LV_EVENT_DRAW_MAIN, nullptr);
+}
+
+int add(int x, int y, int w, int h, uint32_t color) {
+  if (used == MAX) return MAX - 1;  // ne doit pas arriver : augmenter MAX
+  segments[used] = {(uint8_t)x, (uint8_t)y, (uint8_t)(x + w - 1), (uint8_t)(y + h - 1), color};
+  return used++;
+}
+
+void set(int i, uint32_t color) {
+  if (segments[i].color == color) return;
+  segments[i].color = color;
+  lv_area_t area = areaOf(segments[i]);
+  lv_obj_invalidate_area(canvas, &area);
+}
+
+int count() { return used; }
+
+int addDigit(int x, int y, int w, int h, int stroke, uint32_t ghost) {
+  const int half = (h - 3 * stroke) / 2;
+  int first = add(x + stroke, y, w - 2 * stroke, stroke, ghost);    // a
+  add(x + w - stroke, y + stroke, stroke, half, ghost);             // b
+  add(x + w - stroke, y + 2 * stroke + half, stroke, half, ghost);  // c
+  add(x + stroke, y + h - stroke, w - 2 * stroke, stroke, ghost);   // d
+  add(x, y + 2 * stroke + half, stroke, half, ghost);               // e
+  add(x, y + stroke, stroke, half, ghost);                          // f
+  add(x + stroke, y + stroke + half, w - 2 * stroke, stroke, ghost);  // g
+  return first;
+}
+
+static uint8_t sevenSegments(char c) {
+  static const uint8_t DIGITS[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+  if (c >= '0' && c <= '9') return DIGITS[c - '0'];
+  if (c == 'r') return 0x50;  // e, g
+  if (c == 'n') return 0x54;  // c, e, g
+  if (c == '-') return 0x40;
+  return 0;
+}
+
+void showDigit(int first, char c, uint32_t on, uint32_t ghost) {
+  uint8_t bits = sevenSegments(c);
+  for (int s = 0; s < 7; s++) set(first + s, bits & (1 << s) ? on : ghost);
+}
+
+}  // namespace Segments
 
 }  // namespace Ui
 }  // namespace Dashboard

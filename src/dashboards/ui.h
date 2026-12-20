@@ -20,10 +20,11 @@ extern const Layout PORSCHE_911;        // 911.cpp
 extern const Layout PORSCHE_911_SPEED;  // 911.cpp, vitesse au centre
 extern const Layout BMW;                // bmw.cpp
 extern const Layout DIGIFIZ;            // digifiz.cpp
+extern const Layout CORVETTE_C4;        // c4.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
-inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &DIGIFIZ};
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &DIGIFIZ, &CORVETTE_C4};
 inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
 
 namespace Ui {
@@ -89,6 +90,23 @@ int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, Tac
 
 // Texte du rapport : R, N, 1, 2...
 void gearText(int gear, char* text, size_t size);
+
+// Segments d'afficheur (barregraphes, chiffres 7 segments) : rectangles pleins dessines par un seul objet
+// LVGL sur tout l'ecran, car un objet par segment ne tiendrait pas en RAM. Seuls les segments qui changent
+// de couleur sont redessines. Un seul jeu existe a la fois, partage par les tableaux qui s'en servent
+namespace Segments {
+// A appeler au debut de build(), avant les autres objets (dessines par-dessus) : oublie les anciens segments
+void begin();
+// Renvoie le numero du segment
+int add(int x, int y, int w, int h, uint32_t color);
+void set(int i, uint32_t color);
+int count();  // numero du prochain segment ajoute
+// Chiffre 7 segments eteint (couleur ghost) ; renvoie le numero du premier de ses 7 segments,
+// dans l'ordre a (haut), b, c, d (bas), e, f, g (milieu)
+int addDigit(int x, int y, int w, int h, int stroke, uint32_t ghost);
+// Chiffres, '-', 'r' et 'n' ; tout autre caractere eteint le chiffre
+void showDigit(int first, char c, uint32_t on, uint32_t ghost);
+}  // namespace Segments
 
 }  // namespace Ui
 }  // namespace Dashboard
