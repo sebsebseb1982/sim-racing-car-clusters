@@ -36,7 +36,7 @@ static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
 
 // Zone rouge variable : sur WARM_SPAN du regime maximal huile froide, plus rien a partir de OIL_WARM
-static const float OIL_COLD = 50, OIL_WARM = 90;
+static const float OIL_COLD = 50, OIL_WARM = 110;
 static const float WARM_SPAN = 0.4f;
 static const int WARM_STEP = 250;  // tr/min : evite de redessiner le cadran a chaque degre
 
