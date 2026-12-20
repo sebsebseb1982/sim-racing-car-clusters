@@ -78,12 +78,14 @@ void makeNeedle(Needle& needle, int cx, int cy, int length, int width, uint32_t 
 void pointNeedle(Needle& needle, int angle);
 
 // Graduations, chiffres (en milliers) et zone rouge d'un compte-tours selon maxRpm.
+// labelEvery : un chiffre toutes les n grandes graduations (petits cadrans).
 // Renvoie la fin de l'echelle en tr/min
 struct TachLabels {
   char text[12][4];
   const char* list[13];
 };
-int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, TachLabels& labels, bool labelZero);
+int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, TachLabels& labels, bool labelZero,
+                  int labelEvery = 1);
 
 // Texte du rapport : R, N, 1, 2...
 void gearText(int gear, char* text, size_t size);

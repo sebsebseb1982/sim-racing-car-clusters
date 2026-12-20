@@ -49,6 +49,7 @@ static const Dial* speedDial;
 static float maxRpm = DEFAULT_MAX_RPM;
 static int tachTop;  // fin de l'echelle du compte-tours, tr/min
 static TachLabels tachLabels;
+static int tachLabelEvery;  // 2 sur le petit cadran : 1 a 8 y seraient trop serres
 static lv_obj_t* tach;
 static lv_scale_section_t* redZone;
 static Needle rpmNeedle, speedNeedle, waterNeedle, fuelNeedle;
@@ -94,7 +95,8 @@ static void makeSpeedometer(const Dial& d) {
 static void makeTach(const Dial& d) {
   tach = makeDialScale(d, 17, 2);
   redZone = addSection(tach, RED, 0, true);
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
+  tachLabelEvery = d.size == CENTER.size ? 1 : 2;
+  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, tachLabelEvery);
   if (d.size == CENTER.size) {
     makeText(d.cx() - 10, 39, 20, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x1000");
     makeGearLcd(d);
@@ -151,7 +153,7 @@ static void buildSpeedCenter() { build(true); }
 
 static void reset() {
   maxRpm = DEFAULT_MAX_RPM;
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
+  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, tachLabelEvery);
 }
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -161,7 +163,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
   if (d.rpm > maxRpm) {
     maxRpm = d.rpm;
-    tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
+    tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, tachLabelEvery);
   }
   pointNeedle(rpmNeedle, tachDial->start + (int)(tachDial->sweep * clamp01(d.rpm / tachTop)));
   pointNeedle(speedNeedle, speedDial->start + (int)(speedDial->sweep * clamp01(d.speedKmh / SPEED_MAX)));
