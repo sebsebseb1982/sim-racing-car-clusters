@@ -59,10 +59,13 @@ static const uint8_t ICON_BITS[] = {
   0x7C, 0xB2, 0xAA, 0xB2, 0xA2, 0xA2, 0x7C,   // c : frein a main
   0x0C, 0xEE, 0x0F, 0xEF, 0x0F, 0xEE, 0x0C,   // d : feux de route
   0x20, 0x30, 0x20, 0x30, 0x20, 0x70, 0x70,   // e : thermometre
-  0xE0, 0xA8, 0xE4, 0xE4, 0xE8, 0xE0, 0xF0};  // f : pompe a essence
+  0xE0, 0xA8, 0xE4, 0xE4, 0xE8, 0xE0, 0xF0,   // f : pompe a essence
+  0x66, 0xFF, 0xFF, 0xDF, 0x89, 0xDF, 0xFF,   // g : batterie (+ et - en creux)
+  0x00, 0x01, 0x62, 0xFC, 0xBD, 0x78, 0x78};  // h : burette d'huile
 static const GFXglyph ICON_GLYPHS[] = {{0, 8, 7, 8, 0, -7},  {7, 8, 7, 8, 0, -7},  {14, 8, 7, 8, 0, -7},
-                                       {21, 8, 7, 8, 0, -7}, {28, 8, 7, 8, 0, -7}, {35, 8, 7, 8, 0, -7}};
-static const GFXfont ICONS = {(uint8_t*)ICON_BITS, (GFXglyph*)ICON_GLYPHS, 'a', 'f', 7};
+                                       {21, 8, 7, 8, 0, -7}, {28, 8, 7, 8, 0, -7}, {35, 8, 7, 8, 0, -7},
+                                       {42, 8, 7, 8, 0, -7}, {49, 8, 7, 8, 0, -7}};
+static const GFXfont ICONS = {(uint8_t*)ICON_BITS, (GFXglyph*)ICON_GLYPHS, 'a', 'h', 7};
 
 const lv_font_t fontTiny = makeFont(TomThumb, 5);
 const lv_font_t fontIcons = makeFont(ICONS, 7);

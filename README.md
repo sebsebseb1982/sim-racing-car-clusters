@@ -85,6 +85,17 @@ Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec
 - **au centre**, l'écran couleur cerclé de bleu : l'heure, la vitesse en chiffres, le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport), la température d'huile et la distance parcourue depuis le début de la partie ;
 - au-dessus des cadrans, les voyants ; en dessous, la température d'eau (à gauche) et l'essence (à droite) en barregraphes, rouge en surchauffe, orange en réserve.
 
+### Renault Clio 2 RS
+
+![Renault Clio 2 RS](docs/clio.png)
+
+Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau argent, avec des aiguilles rouges qui partent de 7 heures.
+
+- **à gauche**, le compte-tours, en milliers de tr/min, avec sa zone rouge en graduations et chiffres rouges ;
+- **à droite**, le compteur de vitesse (jusqu'à 240 km/h, chiffres tous les 60), et dans son bas un petit LCD avec le rapport engagé. Celui-ci passe au rouge en marche arrière et clignote en rouge quand il faut monter un rapport ;
+- **au centre, en haut**, le panneau gris avec l'essence (à gauche, réserve en rouge en bas) et la température d'eau (à droite, zone rouge en haut), face à face comme sur la voiture ;
+- **au centre, en bas**, le pavé de voyants noir dans son cadre argent : STOP (rouge, eau ou huile en surchauffe) et feux de route, clignotants et réserve d'essence, TC et ABS, puis batterie, huile et frein à main.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -119,7 +130,7 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4 et la Clio) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
 | Pression du turbo (Sport) | bar | psi |
@@ -207,7 +218,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

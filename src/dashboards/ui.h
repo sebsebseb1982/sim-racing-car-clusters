@@ -25,16 +25,17 @@ extern const Layout DIGIFIZ;            // digifiz.cpp
 extern const Layout CORVETTE_C4;        // c4.cpp
 extern const Layout FIAT_500;           // fiat500.cpp
 extern const Layout PAGANI;             // pagani.cpp
+extern const Layout CLIO;               // clio.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
-inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI};
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO};
 inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
 
 namespace Ui {
 
 // Polices Adafruit GFX (un bit par pixel, nettes sur des LED) ; icones : a et b clignotants,
-// c frein a main, d feux de route, e thermometre, f pompe a essence
+// c frein a main, d feux de route, e thermometre, f pompe a essence, g batterie, h burette d'huile
 extern const lv_font_t fontTiny, fontIcons, fontSpeed, fontGear, fontGearSmall;
 
 static const uint32_t WHITE = 0xFFFFFF;
