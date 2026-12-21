@@ -63,11 +63,22 @@ Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregr
 - **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
 - **à droite**, le compte-tours en barregraphe avec sa zone rouge, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
 
+### Fiat 500
+
+![Fiat 500](docs/fiat500.png)
+
+Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les voitures anciennes : un seul compteur rond au centre, sans compte-tours, rapport ni jauges.
+
+- la vitesse à aiguille, de 0 à 120 km/h ; au-delà, l'aiguille reste en butée ;
+- le compteur kilométrique à tambours : distance parcourue depuis le début de la partie, avec les dixièmes sur fond rouge ;
+- en bas de l'anneau, les quatre voyants de la 500, de gauche à droite : feux de route (bleu), générateur, c'est-à-dire batterie (rouge), réserve d'essence (orange), huile (rouge, aussi à 130 °C) ;
+- les clignotants, de chaque côté.
+
 ### Commun à tous les cadrans
 
-- **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre.
+- **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
 - **Échelle du compte-tours** : le jeu ne transmet pas le régime maximal du moteur. L'échelle part de 7 000 tr/min et s'agrandit dès que le moteur dépasse ce régime. La zone rouge commence à 90 % du régime le plus haut atteint. L'échelle revient à sa valeur de départ à la fin de la partie.
-- **Alertes** : eau à 110 °C ou plus, huile à 130 °C ou plus, essence sous 10 %.
+- **Alertes** : eau à 110 °C ou plus, huile à 130 °C ou plus, essence sous 10 % (sur la Fiat 500, refroidie par air comme l'originale : huile et essence seulement).
 
 ## Comment ça fonctionne
 
@@ -155,7 +166,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
