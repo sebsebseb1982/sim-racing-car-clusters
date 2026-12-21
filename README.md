@@ -74,6 +74,17 @@ Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les v
 - en bas de l'anneau, les quatre voyants de la 500, de gauche à droite : feux de route (bleu), générateur, c'est-à-dire batterie (rouge), réserve d'essence (orange), huile (rouge, aussi à 130 °C) ;
 - les clignotants, de chaque côté.
 
+### Pagani Huayra
+
+![Pagani Huayra](docs/pagani.png)
+
+Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec chiffres et graduations vert d'eau. Les aiguilles sont chromées, à pointe rouge, et reposent à 6 heures.
+
+- **à gauche**, le compte-tours, qui tourne dans le sens des aiguilles d'une montre, avec sa zone rouge ;
+- **à droite**, le compteur de vitesse (jusqu'à 360 km/h), qui tourne dans l'autre sens, comme sur la voiture ;
+- **au centre**, l'écran couleur cerclé de bleu : l'heure, la vitesse en chiffres, le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport), la température d'huile et la distance parcourue depuis le début de la partie ;
+- au-dessus des cadrans, les voyants ; en dessous, la température d'eau (à gauche) et l'essence (à droite) en barregraphes, rouge en surchauffe, orange en réserve.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -104,7 +115,7 @@ L'ESP32 utilisé n'a pas de PSRAM, et il ne reste qu'environ 60 Ko de RAM une fo
 
 - couleurs sur 6 bits par composante (`PIXEL_COLOR_DEPTH_BITS=6`) et un seul tampon d'affichage, au lieu de deux ;
 - LVGL réduit au strict nécessaire ([include/lv_conf.h](include/lv_conf.h)) : pas de thème, mémoire prise à la demande, tampon de dessin d'un quart d'écran ;
-- le Digifiz et la Corvette C4 dessinent leurs segments (barres, chiffres 7 segments : jusqu'à ~180) avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM. Ce moteur de segments (`Ui::Segments`) et son tableau sont communs aux deux cadrans.
+- le Digifiz, la Corvette C4 et la Pagani dessinent leurs segments (barres, chiffres 7 segments : jusqu'à ~180) avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM. Ce moteur de segments (`Ui::Segments`) et son tableau sont communs à ces cadrans.
 
 ## Matériel
 
@@ -166,7 +177,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
