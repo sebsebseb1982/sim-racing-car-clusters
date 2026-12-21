@@ -113,7 +113,7 @@ static void build() {
 
   tripText = makeBoxText(0, 30, LV_TEXT_ALIGN_RIGHT, "0.0KM");
   clockText = makeBoxText(33, 24, LV_TEXT_ALIGN_CENTER, "--:--");
-  oilText = makeBoxText(60, 30, LV_TEXT_ALIGN_CENTER, "HUI --");
+  oilText = makeBoxText(60, 30, LV_TEXT_ALIGN_CENTER, I18n::tr("OIL --", "HUI --"));
   makeBox(93, 57, 35, 7, BOX_BG);
   fuelIcon = makeText(94, 57, 8, fontIcons, VFD, LV_TEXT_ALIGN_LEFT, "f");
   fuelText = makeText(102, 58, 16, fontTiny, VFD, LV_TEXT_ALIGN_RIGHT, "");
@@ -183,7 +183,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
   setText(clockText, text);
 
-  snprintf(text, sizeof(text), "HUI %d", (int)(d.oilTemp + 0.5f));
+  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)(d.oilTemp + 0.5f));
   setText(oilText, text);
   setTextColor(oilText, d.oilTemp >= OIL_HOT ? RED_ON : VFD);
 
@@ -203,6 +203,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Digifiz
 
-const Layout DIGIFIZ = {"digifiz", "Digifiz (années 80)", Digifiz::build, Digifiz::render, Digifiz::reset};
+const Layout DIGIFIZ = {"digifiz", {"Digifiz (80s)", "Digifiz (années 80)"}, Digifiz::build, Digifiz::render, Digifiz::reset};
 
 }  // namespace Dashboard

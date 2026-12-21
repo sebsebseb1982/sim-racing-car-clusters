@@ -5,6 +5,7 @@
 #include "display.h"
 #include "outgauge.h"
 #include "dashboard.h"
+#include "i18n.h"
 #include "web.h"
 
 static const uint32_t WIFI_TIMEOUT_MS = 15000;  // attente max du WiFi au demarrage
@@ -110,16 +111,18 @@ void setup() {
   refreshPeriodUs = 1000000 / hz + 1000000 / hz / 8;  // +12 % de marge
   Serial.printf("Rafraichissement dalle : %d Hz\n", hz);
 
-  showMessage("Connexion", "WiFi...");
+  I18n::load();
+  // Police par defaut d'Adafruit GFX : pas d'accents, 21 caracteres au plus sur 128 px
+  showMessage(I18n::tr("Connecting", "Connexion"), "WiFi...");
   if (WifiOta::setup(WIFI_TIMEOUT_MS)) {
     String ip = WiFi.localIP().toString();
-    showMessage("Adresse IP", ip.c_str());
+    showMessage(I18n::tr("IP address", "Adresse IP"), ip.c_str());
     delay(IP_MS);
-    // Interface web : choix du tableau de bord. 21 caracteres au plus sur 128 px
+    // Interface web : choix du tableau de bord
     String url = "http://" + ip;
-    showMessage("Interface web", url.length() <= 21 ? url.c_str() : (ip + ":80").c_str());
+    showMessage(I18n::tr("Web interface", "Interface web"), url.length() <= 21 ? url.c_str() : (ip + ":80").c_str());
   } else {
-    showMessage("WiFi", "indisponible");
+    showMessage("WiFi", I18n::tr("unavailable", "indisponible"));
   }
   delay(IP_MS);
   Dashboard::begin();
@@ -137,6 +140,7 @@ void setup() {
 }
 
 // Rappelle l'adresse a saisir dans les options de BeamNG ; redessine seulement si le texte change
+// (force apres un changement de langue : il passe par l'apercu du tableau de bord)
 static void showWaiting(bool force) {
   static char shown[24] = "";
   char address[24] = "";
@@ -144,8 +148,8 @@ static void showWaiting(bool force) {
   if (connected) snprintf(address, sizeof(address), "%s:%u", WiFi.localIP().toString().c_str(), OutGauge::PORT);
   if (!force && strcmp(shown, address) == 0) return;
   strcpy(shown, address);
-  if (connected) showMessage("Attente BeamNG", address);
-  else showMessage("WiFi", "indisponible");
+  if (connected) showMessage(I18n::tr("Waiting for BeamNG", "Attente BeamNG"), address);
+  else showMessage("WiFi", I18n::tr("unavailable", "indisponible"));
 }
 
 static void drawDashboard(const OutGauge::Data& data, uint32_t nowMs) {
@@ -167,6 +171,7 @@ void loop() {
   static OutGauge::Data data;
   static bool live = false;       // tableau de bord affiche avec les donnees du jeu
   static bool preview = false;    // tableau de bord affiche sans donnees, apres un choix sur le web
+                                  // (tableau ou langue)
   static uint32_t lastDraw = 0;   // derniere image, tableau de bord ou attente
 
   WifiOta::loop();

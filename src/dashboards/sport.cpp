@@ -75,7 +75,8 @@ static void makeMiniGauge(MiniGauge& gauge, int cx, const char* name, uint32_t c
   lv_obj_set_style_arc_color(gauge.arc, lv_color_hex(color), LV_PART_INDICATOR);
   makeNeedle(gauge.needle, cx, TOP + RADIUS, LENGTH, 1, WHITE);
   lv_obj_set_style_line_rounded(gauge.needle.line, false, 0);
-  gauge.label = makeText(cx - 5, 53, 12, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, name);
+  // 16 px de large : FUEL, 4 caracteres
+  gauge.label = makeText(cx - 7, 53, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, name);
 }
 
 static void updateMiniGauge(MiniGauge& gauge, float ratio, uint32_t color, bool alert) {
@@ -102,9 +103,9 @@ static void build() {
   makeText(66, 35, 20, fontTiny, GREY, LV_TEXT_ALIGN_LEFT, "km/h");
   turbo = makeText(92, 35, 36, fontTiny, CYAN, LV_TEXT_ALIGN_RIGHT, "");
 
-  makeMiniGauge(fuel, 75, "ESS", AMBER);
-  makeMiniGauge(water, 96, "EAU", CYAN);
-  makeMiniGauge(oil, 117, "HUI", GREEN);
+  makeMiniGauge(fuel, 75, I18n::tr("FUEL", "ESS"), AMBER);
+  makeMiniGauge(water, 96, I18n::tr("H2O", "EAU"), CYAN);
+  makeMiniGauge(oil, 117, I18n::tr("OIL", "HUI"), GREEN);
 
   lampAbs = makeText(66, 59, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "ABS");
   lampTc = makeText(84, 59, 8, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "TC");
@@ -167,6 +168,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Sport
 
-const Layout SPORT = {"sport", "Sport", Sport::build, Sport::render, Sport::reset};
+const Layout SPORT = {"sport", {"Sport", "Sport"}, Sport::build, Sport::render, Sport::reset};
 
 }  // namespace Dashboard

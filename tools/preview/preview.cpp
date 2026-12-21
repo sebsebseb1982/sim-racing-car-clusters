@@ -1,6 +1,7 @@
 // Aperçu des tableaux de bord sur PC : le code des cadrans (src/dashboards) est compile tel quel avec
 // LVGL, recoit des donnees de conduite fixes, et chaque image 128x64 est enregistree en PPM.
-//   preview <dossier de sortie> [id...]  ->  <id>.ppm pour chaque tableau (ou seulement ceux nommes)
+//   preview <dossier de sortie> [--lang fr] [id...]  ->  <id>.ppm pour chaque tableau (ou seulement ceux
+//   nommes), avec les textes de la langue choisie (anglais par defaut)
 #include <stdio.h>
 #include <string.h>
 #include <lvgl.h>
@@ -53,17 +54,27 @@ static bool savePpm(const char* path) {
   return true;
 }
 
-static bool wanted(const Layout* layout, int argc, char** argv) {
-  if (argc <= 2) return true;
-  for (int i = 2; i < argc; i++) {
-    if (strcmp(argv[i], layout->id) == 0) return true;
+static bool wanted(const Layout* layout, char** ids, int idCount) {
+  if (idCount == 0) return true;
+  for (int i = 0; i < idCount; i++) {
+    if (strcmp(ids[i], layout->id) == 0) return true;
   }
   return false;
 }
 
 int main(int argc, char** argv) {
   const char* outDir = argc > 1 ? argv[1] : ".";
+  char* ids[64];
+  int idCount = 0;
   for (int i = 2; i < argc; i++) {
+    if (strcmp(argv[i], "--lang") == 0) {
+      if (i + 1 >= argc || !I18n::parse(argv[i + 1], I18n::language)) {
+        fprintf(stderr, "--lang : en ou fr\n");
+        return 2;
+      }
+      i++;
+      continue;
+    }
     bool known = false;
     for (const Layout* layout : LAYOUTS) known = known || strcmp(argv[i], layout->id) == 0;
     if (!known) {
@@ -72,6 +83,7 @@ int main(int argc, char** argv) {
       fprintf(stderr, "\n");
       return 2;
     }
+    if (idCount < 64) ids[idCount++] = argv[i];
   }
 
   lv_init();
@@ -85,7 +97,7 @@ int main(int argc, char** argv) {
 
   OutGauge::Data data = drivingData();
   for (const Layout* layout : LAYOUTS) {
-    if (!wanted(layout, argc, argv)) continue;
+    if (!wanted(layout, ids, idCount)) continue;
     lv_obj_clean(lv_screen_active());
     layout->build();
     // Quelques minutes de route a 0,9 s d'intervalle : les compteurs de trajet (Digifiz, C4) avancent

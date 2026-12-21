@@ -204,8 +204,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Porsche911
 
-const Layout PORSCHE_911 = {"911", "911", Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset};
-const Layout PORSCHE_911_SPEED = {"911-speed", "911 vitesse au centre", Porsche911::buildSpeedCenter,
+const Layout PORSCHE_911 = {"911", {"911", "911"}, Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset};
+const Layout PORSCHE_911_SPEED = {"911-speed", {"911 speed in the center", "911 vitesse au centre"}, Porsche911::buildSpeedCenter,
                                   Porsche911::render, Porsche911::reset};
 
 }  // namespace Dashboard

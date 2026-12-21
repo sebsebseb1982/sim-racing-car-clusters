@@ -15,8 +15,10 @@ void reset();
 
 int count();
 const char* id(int index);    // identifiant stable, enregistre en flash
-const char* name(int index);  // nom affiche
+const char* name(int index);  // nom affiche, dans la langue choisie
 int current();
 // Remplace le tableau affiche et enregistre le choix ; rien n'est dessine avant le prochain render()
 void select(int index);
+// Recree le tableau affiche, apres un changement de langue ; rien n'est dessine avant le prochain render()
+void rebuild();
 }

@@ -1,6 +1,7 @@
 #pragma once
 // Interne aux tableaux de bord : description d'un tableau et outils LVGL communs
 #include <lvgl.h>
+#include "../i18n.h"
 #include "../outgauge.h"
 
 namespace Dashboard {
@@ -9,7 +10,7 @@ namespace Dashboard {
 // LVGL vide, et ils sont tous detruits quand on change de tableau
 struct Layout {
   const char* id;    // cle enregistree en memoire flash : ne pas la modifier
-  const char* name;  // nom affiche dans l'interface web
+  I18n::Text name;   // nom affiche dans l'interface web, dans chaque langue
   void (*build)();
   void (*render)(const OutGauge::Data& data, uint32_t nowMs);
   void (*reset)();   // fin de partie : oublie le regime maximal

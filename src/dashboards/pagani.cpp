@@ -113,7 +113,7 @@ static void build() {
   speedText = screenText(13, lv_font_unscii_8, WHITE, "0");
   screenText(23, fontTiny, SCREEN_DIM, "km/h");
   gearText = screenText(31, fontGear, WHITE, "N");
-  oilText = screenText(51, fontTiny, SCREEN_DIM, "HUI --");
+  oilText = screenText(51, fontTiny, SCREEN_DIM, I18n::tr("OIL --", "HUI --"));
   tripText = screenText(57, fontTiny, SCREEN_DIM, "0.0KM");
 
   // Voyants, au-dessus des cadrans
@@ -169,7 +169,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
   setTextColor(gearText, shift || d.gear < 0 ? RED : WHITE);
 
-  snprintf(text, sizeof(text), "HUI %d", (int)lroundf(d.oilTemp));
+  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)lroundf(d.oilTemp));
   setText(oilText, text);
   setTextColor(oilText, d.oilTemp >= OIL_HOT ? RED : SCREEN_DIM);
 
@@ -195,6 +195,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Pagani
 
-const Layout PAGANI = {"pagani", "Pagani Huayra", Pagani::build, Pagani::render, Pagani::reset};
+const Layout PAGANI = {"pagani", {"Pagani Huayra", "Pagani Huayra"}, Pagani::build, Pagani::render, Pagani::reset};
 
 }  // namespace Dashboard

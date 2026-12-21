@@ -4,6 +4,7 @@
 #include <WiFi.h>
 #include "wifi-ota.h"
 #include "display.h"
+#include "i18n.h"
 #include "secrets.h"
 
 namespace WifiOta {
@@ -19,7 +20,7 @@ static void startOta() {
   // La boucle principale est bloquee pendant le transfert : ce message reste affiche jusqu'au redemarrage
   ArduinoOTA.onStart([]() {
     Serial.println("OTA : debut");
-    showMessage("Mise a jour", "en cours...");
+    showMessage(I18n::tr("Updating", "Mise a jour"), I18n::tr("in progress...", "en cours..."));
   });
   ArduinoOTA.onEnd([]() { Serial.println("OTA : terminee, redemarrage"); });
   ArduinoOTA.onError([](ota_error_t error) { Serial.printf("OTA : erreur %u\n", error); });

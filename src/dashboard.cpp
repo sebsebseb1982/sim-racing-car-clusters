@@ -35,7 +35,7 @@ static void build(int index) {
   active = index;
   LAYOUTS[active]->build();
   invalidate();
-  Serial.printf("Tableau de bord : %s\n", LAYOUTS[active]->name);
+  Serial.printf("Tableau de bord : %s\n", I18n::tr(LAYOUTS[active]->name));
 }
 
 void begin() {
@@ -68,9 +68,11 @@ int count() { return LAYOUT_COUNT; }
 
 const char* id(int index) { return LAYOUTS[index]->id; }
 
-const char* name(int index) { return LAYOUTS[index]->name; }
+const char* name(int index) { return I18n::tr(LAYOUTS[index]->name); }
 
 int current() { return active; }
+
+void rebuild() { build(active); }
 
 void select(int index) {
   if (index < 0 || index >= LAYOUT_COUNT || index == active) return;

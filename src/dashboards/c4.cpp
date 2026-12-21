@@ -168,8 +168,8 @@ static void build() {
   Segments::add(94, 7, 3, 5, ARROW_GHOST);
 
   // Centre : fenetres et essence
-  buildWindow(water, 47, "EAU");
-  buildWindow(oil, 72, "HUI");
+  buildWindow(water, 47, I18n::tr("H2O", "EAU"));
+  buildWindow(oil, 72, I18n::tr("OIL", "HUI"));
   fuelFirst = Segments::count();
   for (int j = 0; j < FUEL_BARS; j++) Segments::add(65, 15 - 2 * j, 6, 1, BAR_GHOST);
   makeText(65, 18, 8, fontIcons, ORANGE, LV_TEXT_ALIGN_LEFT, "f");
@@ -253,6 +253,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace C4
 
-const Layout CORVETTE_C4 = {"c4", "Corvette C4", C4::build, C4::render, C4::reset};
+const Layout CORVETTE_C4 = {"c4", {"Corvette C4", "Corvette C4"}, C4::build, C4::render, C4::reset};
 
 }  // namespace Dashboard
