@@ -147,7 +147,9 @@ static void addClock(String& page) {
 
 // Une seule page : le reglage de luminosite, une vignette par tableau de bord (le courant en surbrillance),
 // puis la langue, les unites et l'heure. Tous les textes suivent la langue choisie. Les apercus 128x64 sont
-// agrandis pixel par pixel, une grille en degrade dessine les LED par-dessus
+// agrandis pixel par pixel, une grille en degrade dessine les LED par-dessus. Deux vignettes par ligne au plus
+// (au moins 20em de large) et des LED qui couvrent 70 % de leur case : plus petites ou plus sombres, les
+// vignettes deviennent illisibles (moins de 2 pixels d'ecran par LED)
 static void handleRoot() {
   using I18n::tr;
   String page;
@@ -158,16 +160,17 @@ static void handleRoot() {
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>");
   page += tr("Dashboard", "Tableau de bord");
   page += F("</title><style>"
-            "body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:48em;margin:2em auto;padding:0 1em}"
+            "body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:60em;margin:2em auto;padding:0 1em}"
             "h1{font-size:1.3em;font-weight:600}"
-            "form{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:1em;margin-bottom:2em}"
+            "form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20em,100%),1fr));gap:1em;margin-bottom:2em}"
             "button{padding:.5em;font-size:1em;border-radius:.6em;border:2px solid #333;background:#1b1b1b;"
             "color:#ccc;cursor:pointer;text-align:left;font-family:inherit}"
             "button:hover{border-color:#666}"
             "button.on{border-color:#ff6a00;color:#ff6a00;font-weight:600}"
             ".led{position:relative;aspect-ratio:2/1;background:#040404;border-radius:.3em;overflow:hidden;margin-bottom:.5em}"
             ".led img{display:block;width:100%;height:100%;image-rendering:pixelated}"
-            ".led:after{content:\"\";position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,#040404 75%);"
+            ".led:after{content:\"\";position:absolute;inset:0;"
+            "background:radial-gradient(circle closest-side,transparent 70%,rgba(4,4,4,.85) 100%);"
             "background-size:calc(100%/128) calc(100%/64)}"
             ".brt{display:flex;align-items:center;gap:1em;margin-bottom:2em}"
             ".brt input{flex:1;accent-color:#ff6a00}"
