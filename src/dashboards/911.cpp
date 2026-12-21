@@ -35,7 +35,7 @@ static const Dial CENTER = {32, 0, 64, 135, 270, 5, 3, -9, 26, 2, 9};
 static const Dial LEFT = {0, 10, 44, 135, 180, 4, 2, -10, 17, 1, 7};
 
 static const int GAUGES_X = 84, GAUGES_Y = 10, GAUGES_SIZE = 44;  // eau et essence, centre (106, 32)
-static const int SPEED_MAX = 300;
+static int speedMax;  // km/h ou mph, selon les unites : fin de l'echelle du compteur
 static const int WATER_START = 240, WATER_SWEEP = 70;  // en haut, de gauche a droite
 static const float WATER_MIN = 50, WATER_MAX = 130;
 static const int FUEL_EMPTY = 45, FUEL_SWEEP = 75;     // a droite : vide en bas, plein en haut
@@ -77,14 +77,20 @@ static void makeGearLcd(const Dial& d) {
 static void makeHub(const Dial& d) { makeDisc(d.cx() - d.hub / 2, d.cy() - d.hub / 2, d.hub, BLACK, 1, RING); }
 
 static void makeSpeedometer(const Dial& d) {
+  // 0 a 300 km/h : graduations tous les 10 (grand cadran) ou 25 km/h (petit)
   static const char* BIG[] = {"0", "50", "100", "150", "200", "250", "300", nullptr};
   static const char* SMALL[] = {"0", "", "100", "", "200", "", "", nullptr};  // 50, 150... : trop serres
+  // 0 a 200 mph : graduations tous les 10 ou 20 mph
+  static const char* BIG_MPH[] = {"0", "40", "80", "120", "160", "200", nullptr};
+  static const char* SMALL_MPH[] = {"0", "", "80", "", "160", "", nullptr};
   bool big = d.size == CENTER.size;
-  lv_obj_t* s = makeDialScale(d, big ? 31 : 13, big ? 5 : 2);  // graduations tous les 10 ou 25 km/h
-  lv_scale_set_range(s, 0, SPEED_MAX);
-  lv_scale_set_text_src(s, big ? BIG : SMALL);
+  bool mph = Units::imperial();
+  speedMax = mph ? 200 : 300;
+  lv_obj_t* s = mph ? makeDialScale(d, big ? 21 : 11, big ? 4 : 2) : makeDialScale(d, big ? 31 : 13, big ? 5 : 2);
+  lv_scale_set_range(s, 0, speedMax);
+  lv_scale_set_text_src(s, mph ? (big ? BIG_MPH : SMALL_MPH) : (big ? BIG : SMALL));
   if (big) {
-    makeText(d.cx() - 8, 39, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "km/h");
+    makeText(d.cx() - 8, 39, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
     makeGearLcd(d);
   }
   speedDial = &d;
@@ -134,7 +140,7 @@ static void build(bool speedCenter) {
   // LCD des petits cadrans, sous leur bord inferieur
   makeBox(0, 54, 40, 10, LCD_BG);
   speedText = makeLcdText(0, 55, 24, lv_font_unscii_8, LV_TEXT_ALIGN_RIGHT, "0");
-  makeLcdText(24, 57, 16, fontTiny, LV_TEXT_ALIGN_LEFT, "KM/H");
+  makeLcdText(24, 57, 16, fontTiny, LV_TEXT_ALIGN_LEFT, Units::speedUnit(true));
   makeBox(88, 54, 40, 10, LCD_BG);
   clockText = makeLcdText(88, 55, 40, lv_font_unscii_8, LV_TEXT_ALIGN_CENTER, "--:--");
 
@@ -166,11 +172,12 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, tachLabelEvery);
   }
   pointNeedle(rpmNeedle, tachDial->start + (int)(tachDial->sweep * clamp01(d.rpm / tachTop)));
-  pointNeedle(speedNeedle, speedDial->start + (int)(speedDial->sweep * clamp01(d.speedKmh / SPEED_MAX)));
+  float speed = Units::speed(d.speedKmh);
+  pointNeedle(speedNeedle, speedDial->start + (int)(speedDial->sweep * clamp01(speed / speedMax)));
   pointNeedle(waterNeedle, WATER_START + (int)(WATER_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN))));
   pointNeedle(fuelNeedle, FUEL_EMPTY - (int)(FUEL_SWEEP * clamp01(d.fuel)));
 
-  snprintf(text, sizeof(text), "%d", (int)(d.speedKmh + 0.5f));
+  snprintf(text, sizeof(text), "%d", (int)(speed + 0.5f));
   setText(speedText, text);
 
   // Rapport ; clignote en rouge quand le jeu demande de passer le rapport superieur

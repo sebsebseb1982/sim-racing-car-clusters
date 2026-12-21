@@ -1,12 +1,12 @@
 # Sim racing car clusters
 
-Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit le cadran et la luminosité depuis une page web.
+Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit depuis une page web le cadran, la luminosité, la langue (anglais par défaut, ou français), les unités (métriques par défaut, ou impériales) et le réglage de l'heure.
 
 ![Tableau 911](docs/911.png)
 
 ## Les cadrans
 
-Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)), avec les mêmes données pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
+Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)). Elles sont en anglais et en unités métriques, les réglages par défaut. En français, seuls les libellés des jauges changent (ESS, EAU, HUI au lieu de FUEL, H2O, OIL). En unités impériales, les échelles des compteurs sont graduées en mph et les vitesses, distances, températures et pression du turbo sont converties (voir [Unités](#unités)). Les données sont les mêmes pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
 
 ### Sport
 
@@ -26,7 +26,7 @@ Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent,
 
 - **à gauche**, le compteur de vitesse, et dessous un écran LCD orange avec la vitesse en chiffres ;
 - **au centre**, le compte-tours, avec le rapport engagé dans sa fenêtre LCD. Le rapport clignote en rouge quand il faut monter un rapport ;
-- **à droite**, la température d'eau (en haut) et l'essence (à droite), puis l'heure dans le LCD, mise à l'heure par Internet (NTP, heure de Paris).
+- **à droite**, la température d'eau (en haut) et l'essence (à droite), puis l'heure dans le LCD, mise à l'heure par Internet (NTP, voir [Heure](#heure)).
 
 ### 911 vitesse au centre
 
@@ -106,8 +106,35 @@ flowchart LR
 
 1. **Télémétrie.** BeamNG.drive envoie en continu des paquets UDP au format *OutGauge* : vitesse, régime, rapport, turbo, températures, essence, pédales et voyants. [outgauge-decode.cpp](src/outgauge-decode.cpp) vérifie le paquet, le convertit (m/s en km/h, numérotation des rapports…) et borne les valeurs aberrantes. [outgauge.cpp](src/outgauge.cpp) lit tous les paquets en attente et ne garde que le plus récent.
 2. **Dessin.** Chaque cadran est construit avec [LVGL](https://lvgl.io) : échelles, aiguilles, textes, disques. À chaque paquet, le cadran met à jour ses objets, et LVGL ne redessine que les zones qui ont changé. Ces zones sont recopiées pixel par pixel sur les dalles. Les chiffres utilisent les polices d'Adafruit GFX (un bit par pixel), plus nettes sur des LED que les polices lissées de LVGL.
-3. **Choix du cadran.** La page web de la carte affiche une vignette par cadran : son aperçu 128×64 (le même que dans ce README), agrandi avec une grille de LED en CSS. Au-dessus, un curseur règle la luminosité des dalles. Le choix et la luminosité sont enregistrés en mémoire flash (NVS) et retrouvés au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
+3. **Choix du cadran.** La page web de la carte affiche une vignette par cadran : son aperçu 128×64 (le même que dans ce README), agrandi avec une grille de LED en CSS. Au-dessus, un curseur règle la luminosité des dalles. En dessous viennent les boutons de la langue et des unités, puis le réglage de l'heure. Tous ces réglages sont enregistrés en mémoire flash (NVS) et retrouvés au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
 4. **Hors partie.** Au démarrage, la carte affiche son adresse IP. Quand le jeu n'envoie plus rien depuis 3 secondes, un écran d'attente rappelle l'adresse et le port à saisir dans le jeu. Un cadran choisi sur la page web hors partie s'affiche 5 secondes avec des valeurs moteur arrêté, pour avoir un aperçu.
+
+### Langue
+
+Les messages affichés sur les dalles (démarrage, attente du jeu, mise à jour), toute la page web (titres, boutons, réglage de l'heure, messages d'erreur), les noms des cadrans et leurs libellés existent en anglais (par défaut) et en français. Les textes sont écrits côte à côte dans le code, avec `I18n::tr("anglais", "français")` ([src/i18n.h](src/i18n.h)). Changer de langue recrée le cadran affiché avec les nouveaux textes. Seuls les boutons de langue gardent chacun le nom de leur langue (English, Français), pour être retrouvés sans lire l'autre. Les messages du port série restent en français.
+
+### Unités
+
+Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au moment de les afficher, avec les fonctions de [src/units.h](src/units.h), quand les unités impériales sont choisies sur la page web :
+
+| Grandeur | Métrique | Impérial |
+| --- | --- | --- |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4) |
+| Distance parcourue | km | miles |
+| Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
+| Pression du turbo (Sport) | bar | psi |
+
+Les jauges sans chiffres (eau, huile) et les seuils d'alerte ne changent pas. Sur la C4, les fenêtres de température gagnent un pixel de large en impérial, pour un troisième chiffre complet (230 °F). Changer d'unités recrée le cadran affiché.
+
+### Heure
+
+Les cadrans 911, Digifiz et Pagani affichent l'heure, reçue d'un serveur NTP une fois le WiFi connecté. La page web permet de choisir ([src/clock.cpp](src/clock.cpp)) :
+
+- le **serveur NTP** : `fr.pool.ntp.org` par défaut ;
+- le **fuseau horaire**, en décalage par rapport à UTC (heure d'hiver) : UTC+01:00 par défaut ;
+- l'**heure d'été** : aucune, Europe (par défaut), Amérique du Nord ou Australie.
+
+Les réglages par défaut donnent l'heure de Paris. Ils sont convertis en fuseau POSIX (par exemple `STD-1DST,M3.5.0/2:00,M10.5.0/3:00`) et appliqués aussitôt, sans redémarrer. La page affiche l'heure de la carte, pour vérifier le réglage.
 
 ### Contraintes de mémoire
 
@@ -141,14 +168,15 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
    ```
    La carte s'annonce sous le nom `sim-racing-car-clusters.local`. Si ce nom ne répond pas, ajouter `--upload-port` suivi de l'adresse IP affichée au démarrage.
 4. Dans BeamNG.drive, activer **OutGauge** dans les options du jeu et y saisir l'adresse IP de la carte et le port **4444**. L'écran d'attente de la carte affiche les deux.
-5. Pour changer de cadran, ouvrir `http://<adresse IP de la carte>/` (ou `http://sim-racing-car-clusters.local/`) depuis un téléphone ou un PC du même réseau.
+5. Pour changer de cadran, de luminosité, de langue, d'unités ou de réglage de l'heure, ouvrir `http://<adresse IP de la carte>/` (ou `http://sim-racing-car-clusters.local/`) depuis un téléphone ou un PC du même réseau.
 
 ## Ajouter un cadran
 
 1. Créer un fichier dans [src/dashboards/](src/dashboards/) sur le modèle des autres. Il définit une `Layout` avec :
    - un identifiant, enregistré en flash (ne plus le changer ensuite) ;
-   - le nom affiché sur la page web ;
+   - le nom affiché sur la page web, en anglais puis en français : `{"Sport", "Sport"}` ;
    - trois fonctions : `build()` crée les objets LVGL, `render()` les met à jour à chaque paquet, `reset()` est appelée en fin de partie.
+   Les textes qui changent selon la langue s'écrivent `I18n::tr("OIL", "HUI")`. Les valeurs reçues du jeu sont métriques : les convertir avec `Units::speed()`, `Units::temperature()`… avant de les afficher, et prévoir l'échelle du compteur dans les deux unités.
 2. La déclarer dans [src/dashboards/ui.h](src/dashboards/ui.h) et l'ajouter à la liste `LAYOUTS` du même fichier. L'ordre de cette liste est celui de la page web, et le premier cadran est affiché par défaut. La carte et l'aperçu sur PC utilisent tous les deux cette liste.
 3. Générer son aperçu (voir ci-dessous) et lui ajouter une section dans ce README.
 
@@ -158,7 +186,7 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
 
 Les images de ce README sont produites par [tools/preview/](tools/preview/). Ce petit programme compile les fichiers de `src/dashboards/` tels quels avec LVGL sur PC, leur envoie des données de conduite fixes, puis enregistre chaque image 128×64 en PNG avec un rendu « LED ».
 
-Le même script écrit aussi [src/web-previews.h](src/web-previews.h) : les images à leur taille réelle (128×64, en palette, environ 2 Ko chacune), embarquées dans le firmware et servies par la page web. Ce fichier contient toujours tous les cadrans, même quand on n'en demande que quelques-uns. Après avoir ajouté ou modifié un cadran, relancer le script puis recompiler : un cadran sans aperçu apparaît sur la page avec son nom seul.
+Les images de `docs/` sont en anglais et en unités métriques. Le même script écrit aussi [src/web-previews.h](src/web-previews.h) : les images à leur taille réelle (128×64, en palette, environ 2 Ko chacune), embarquées dans le firmware et servies par la page web. Il y ajoute les versions en français et en unités impériales, quand elles diffèrent de l'image que la page montrerait sinon. Ce fichier contient toujours tous les cadrans, même quand on n'en demande que quelques-uns. Après avoir ajouté ou modifié un cadran, relancer le script puis recompiler : un cadran sans aperçu apparaît sur la page avec son nom seul.
 
 ```
 pio pkg install                            # une fois : télécharge LVGL et Adafruit GFX
@@ -180,8 +208,11 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
 | [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`) et les outils communs (`ui`) |
-| [src/web.cpp](src/web.cpp) | Page web de choix du cadran et de la luminosité (port 80) |
+| [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
+| [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
+| [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |
+| [src/clock.h](src/clock.h), [clock.cpp](src/clock.cpp) | Heure NTP : serveur, fuseau et heure d'été, enregistrés en flash |
 | [src/web-previews.h](src/web-previews.h) | Aperçus des cadrans pour la page web (généré par `tools/preview/generate.py`) |
-| [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
+| [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, démarrage de l'heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
 | [tools/preview/](tools/preview/) | Aperçus des cadrans sur PC |

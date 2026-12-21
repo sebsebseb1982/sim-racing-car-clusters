@@ -100,7 +100,7 @@ static void build() {
 
   for (int i = 0; i < LED_COUNT; i++) leds[i] = makeDot(65 + i * 8, 0, 6, OFF);
   speed = makeText(64, 8, 64, fontSpeed, WHITE, LV_TEXT_ALIGN_RIGHT, "0");
-  makeText(66, 35, 20, fontTiny, GREY, LV_TEXT_ALIGN_LEFT, "km/h");
+  makeText(66, 35, 20, fontTiny, GREY, LV_TEXT_ALIGN_LEFT, Units::speedUnit());
   turbo = makeText(92, 35, 36, fontTiny, CYAN, LV_TEXT_ALIGN_RIGHT, "");
 
   makeMiniGauge(fuel, 75, I18n::tr("FUEL", "ESS"), AMBER);
@@ -138,7 +138,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     setFill(leds[i], !on ? OFF : i < 3 ? GREEN : i < 6 ? AMBER : RED);
   }
 
-  snprintf(text, sizeof(text), "%d", (int)(d.speedKmh + 0.5f));
+  snprintf(text, sizeof(text), "%d", (int)(Units::speed(d.speedKmh) + 0.5f));
   setText(speed, text);
 
   gearText(d.gear, text, sizeof(text));
@@ -148,7 +148,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
   setTextColor(gear, d.gear < 0 ? RED : d.gear == 0 ? GREEN : AMBER);
 
-  if (d.hasTurbo) snprintf(text, sizeof(text), "%.1f BAR", d.turboBar);
+  if (d.hasTurbo) snprintf(text, sizeof(text), "%.1f %s", Units::pressure(d.turboBar), Units::pressureUnit());
   else text[0] = 0;
   setText(turbo, text);
 

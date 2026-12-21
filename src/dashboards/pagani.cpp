@@ -26,7 +26,7 @@ static const uint32_t SCREEN_DIM = 0x80A0C0;
 static const int DIAL = 48, BEZEL = 2;
 static const int TACH_X = 0, SPEEDO_X = 80, DIAL_Y = 8;
 static const int REST = 90, SWEEP = 300;
-static const int SPEED_MAX = 360;
+static int speedMax;  // km/h ou mph, selon les unites
 static const int NEEDLE_LENGTH = 18, TIP = 6;  // longueur totale, dont la pointe rouge
 
 static const float WATER_MIN = 50, WATER_MAX = 130;
@@ -99,10 +99,13 @@ static void build() {
   makePointer(rpmPointer, TACH_X);
 
   // Compteur : sens inverse depuis 6 heures, donc echelle tracee a l'envers, de 360 a 0 km/h
+  // (ou de 240 a 0 mph) ; une graduation tous les 30 km/h ou 20 mph
   static const char* SPEED_LABELS[] = {"360", "300", "240", "180", "120", "60", "", nullptr};
-  lv_obj_t* speedo = makeDial(SPEEDO_X, REST - SWEEP + 360, 13);  // une graduation tous les 30 km/h
-  lv_scale_set_range(speedo, 0, SPEED_MAX);
-  lv_scale_set_text_src(speedo, SPEED_LABELS);
+  static const char* SPEED_LABELS_MPH[] = {"240", "200", "160", "120", "80", "40", "", nullptr};
+  speedMax = Units::imperial() ? 240 : 360;
+  lv_obj_t* speedo = makeDial(SPEEDO_X, REST - SWEEP + 360, 13);
+  lv_scale_set_range(speedo, 0, speedMax);
+  lv_scale_set_text_src(speedo, Units::imperial() ? SPEED_LABELS_MPH : SPEED_LABELS);
   makePointer(speedPointer, SPEEDO_X);
 
   // Ecran central
@@ -111,10 +114,10 @@ static void build() {
   makeBox(49, 2, 30, 8, SCREEN_BAR);
   clockText = screenText(3, fontTiny, WHITE, "--:--");
   speedText = screenText(13, lv_font_unscii_8, WHITE, "0");
-  screenText(23, fontTiny, SCREEN_DIM, "km/h");
+  screenText(23, fontTiny, SCREEN_DIM, Units::speedUnit());
   gearText = screenText(31, fontGear, WHITE, "N");
   oilText = screenText(51, fontTiny, SCREEN_DIM, I18n::tr("OIL --", "HUI --"));
-  tripText = screenText(57, fontTiny, SCREEN_DIM, "0.0KM");
+  tripText = screenText(57, fontTiny, SCREEN_DIM, "");
 
   // Voyants, au-dessus des cadrans
   signalLeft = makeText(0, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
@@ -148,7 +151,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
   }
   point(rpmPointer, REST + (int)(SWEEP * clamp01(d.rpm / tachTop)));
-  point(speedPointer, REST - (int)(SWEEP * clamp01(d.speedKmh / SPEED_MAX)));
+  float speed = Units::speed(d.speedKmh);
+  point(speedPointer, REST - (int)(SWEEP * clamp01(speed / speedMax)));
 
   time_t now = time(nullptr);
   if (now < 1600000000) {  // heure pas encore recue par NTP
@@ -160,7 +164,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
   setText(clockText, text);
 
-  snprintf(text, sizeof(text), "%d", (int)lroundf(d.speedKmh));
+  snprintf(text, sizeof(text), "%d", (int)lroundf(speed));
   setText(speedText, text);
 
   // Rapport ; clignote en rouge quand le jeu demande de passer le rapport superieur
@@ -169,15 +173,16 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
   setTextColor(gearText, shift || d.gear < 0 ? RED : WHITE);
 
-  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)lroundf(d.oilTemp));
+  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)lroundf(Units::temperature(d.oilTemp)));
   setText(oilText, text);
   setTextColor(oilText, d.oilTemp >= OIL_HOT ? RED : SCREEN_DIM);
 
   // Trajet : distance parcourue depuis le debut de la partie
   if (lastMs != 0 && nowMs - lastMs < 1000) tripKm += d.speedKmh * (nowMs - lastMs) / 3600000.0f;
   lastMs = nowMs;
-  if (tripKm < 1000) snprintf(text, sizeof(text), "%.1fKM", tripKm);
-  else snprintf(text, sizeof(text), "%dKM", (int)tripKm % 100000);
+  float trip = Units::distance(tripKm);
+  if (trip < 1000) snprintf(text, sizeof(text), "%.1f%s", trip, Units::distanceUnit());
+  else snprintf(text, sizeof(text), "%d%s", (int)trip % 100000, Units::distanceUnit());
   setText(tripText, text);
 
   showBar(waterFirst, (d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN), d.waterTemp >= WATER_HOT ? RED : GLOW);

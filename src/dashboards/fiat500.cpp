@@ -4,8 +4,8 @@
 
 // Tableau inspire du compteur Veglia de la Fiat 500 : volontairement simple, pour les voitures anciennes.
 // Un seul compteur rond au centre des deux dalles : anneau gris-bleu cercle de chrome avec les chiffres
-// creme de 0 a 120 km/h, fond creme et graduations noires, aiguille et moyeu rouges, compteur kilometrique
-// a tambours (distance parcourue depuis le debut de la partie, dixiemes sur fond rouge).
+// creme de 0 a 120 km/h (ou 0 a 80 mph), fond creme et graduations noires, aiguille et moyeu rouges, compteur
+// kilometrique a tambours (distance parcourue depuis le debut de la partie, dixiemes sur fond rouge).
 // En bas de l'anneau, les quatre voyants de la 500 : feux, generateur (batterie), essence (reserve), huile.
 // Clignotants de chaque cote. Ni compte-tours, ni rapport, ni jauges.
 namespace Dashboard {
@@ -23,7 +23,7 @@ static const uint32_t LAMP_OFF = 0x101418;
 static const int CX = 64, CY = 32;          // centre du compteur, a cheval sur les deux dalles
 static const int SIZE = 64, FACE = 36;      // diametres de l'anneau et du fond creme
 static const int START = 165, SWEEP = 240;  // 0 un peu sous 9 heures, 120 vers 4 h 30 ; voyants dans le bas
-static const int SPEED_MAX = 120;
+static int speedMax;  // km/h ou mph, selon les unites
 static const int LAMP_RADIUS = 26, LAMP_SIZE = 4;
 
 static const float OIL_HOT = 130;
@@ -44,20 +44,23 @@ static lv_obj_t* makeLamp(int angle) {
 
 static void build() {
   static const char* LABELS[] = {"0", "20", "40", "60", "80", "100", "120", nullptr};
+  static const char* LABELS_MPH[] = {"0", "20", "40", "60", "80", nullptr};
+  bool mph = Units::imperial();
+  speedMax = mph ? 80 : 120;
 
   makeDisc(CX - SIZE / 2, CY - SIZE / 2, SIZE, RING, 1, CHROME);
   makeDisc(CX - FACE / 2, CY - FACE / 2, FACE, CREAM, 0, 0);
 
-  // Graduations noires au bord du fond creme, une tous les 10 km/h
-  makeScale(CX - FACE / 2, CY - FACE / 2, FACE, START, SWEEP, 13, 2, 4, 2, INK);
+  // Graduations noires au bord du fond creme, une tous les 10 km/h ou 10 mph
+  makeScale(CX - FACE / 2, CY - FACE / 2, FACE, START, SWEEP, mph ? 9 : 13, 2, 4, 2, INK);
 
   // Chiffres creme sur l'anneau : echelle sans graduations visibles
-  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, 7, 1, 0, 0, CREAM);
+  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, mph ? 5 : 7, 1, 0, 0, CREAM);
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_INDICATOR);
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_ITEMS);
   lv_obj_set_style_pad_radial(labels, -8, LV_PART_INDICATOR);  // centre des chiffres a 25 px du centre
-  lv_scale_set_range(labels, 0, SPEED_MAX);
-  lv_scale_set_text_src(labels, LABELS);
+  lv_scale_set_range(labels, 0, speedMax);
+  lv_scale_set_text_src(labels, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(labels, true);
 
   // Compteur kilometrique : quatre tambours blancs et les dixiemes sur fond rouge
@@ -65,7 +68,7 @@ static void build() {
   makeBox(CX + 6, 20, 5, 7, ODO_TENTH);
   odoText = makeText(CX - 10, 21, 16, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0000");
   odoTenth = makeText(CX + 7, 21, 4, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0");
-  makeText(CX - 8, 40, 16, fontTiny, INK, LV_TEXT_ALIGN_CENTER, "km/h");
+  makeText(CX - 8, 40, 16, fontTiny, INK, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Voyants, de gauche a droite comme sur la 500 : feux, generateur, essence, huile
   lampLights = makeLamp(135);
@@ -88,12 +91,14 @@ static void reset() {
 static void render(const OutGauge::Data& d, uint32_t nowMs) {
   char text[8];
 
-  float speed = d.speedKmh < 0 ? 0 : d.speedKmh > SPEED_MAX ? SPEED_MAX : d.speedKmh;  // bute a 120
-  pointNeedle(needle, START + (int)(SWEEP * speed / SPEED_MAX));
+  float speed = Units::speed(d.speedKmh);
+  if (speed < 0) speed = 0;
+  if (speed > speedMax) speed = speedMax;  // bute en fin d'echelle
+  pointNeedle(needle, START + (int)(SWEEP * speed / speedMax));
 
   if (lastMs != 0 && nowMs - lastMs < 1000) tripKm += d.speedKmh * (nowMs - lastMs) / 3600000.0f;
   lastMs = nowMs;
-  int tenths = (int)(tripKm * 10) % 100000;
+  int tenths = (int)(Units::distance(tripKm) * 10) % 100000;
   snprintf(text, sizeof(text), "%04d", tenths / 10);
   setText(odoText, text);
   snprintf(text, sizeof(text), "%d", tenths % 10);

@@ -1,7 +1,7 @@
 """Genere les apercus des tableaux de bord (docs/<id>.png) a partir du vrai code des cadrans,
 ainsi que src/web-previews.h : les memes images en 128x64, embarquees pour la page web.
-docs/ est en anglais (langue par defaut) ; la page web a aussi les images en francais
-des tableaux dont les textes changent d'une langue a l'autre.
+docs/ est en anglais et en unites metriques (les reglages par defaut) ; la page web a aussi
+les images dans les autres langues et unites, quand elles sont differentes.
 
     python tools/preview/generate.py            # tous les tableaux
     python tools/preview/generate.py 911 bmw    # seulement ceux-la (identifiants des Layout)
@@ -25,6 +25,9 @@ BUILD = HERE / "build"
 DOCS = ROOT / "docs"
 
 LANGUAGES = ("en", "fr")  # le premier : langue par defaut, celle de docs/
+UNITS = ("metric", "imperial")  # le premier : unites par defaut, celles de docs/
+# Toutes les combinaisons, les reglages par defaut d'abord (voir pick())
+VARIANTS = [(lang, units) for units in UNITS for lang in LANGUAGES]
 SCALE = 6           # pixels d'image par LED
 RADIUS = 2.7        # rayon d'une LED, en pixels d'image
 MARGIN = 2          # bord noir autour de la dalle, en LED
@@ -122,9 +125,28 @@ def small_png(width, height, pixels):
             + png_chunk(b"IDAT", zlib.compress(raw, 9)) + png_chunk(b"IEND", b""))
 
 
+def variant_dir(frames, lang, units):
+    return frames / ("%s-%s" % (lang, units))
+
+
+def pick(entries, lang, units):
+    """Image servie pour une langue et des unites, parmi celles d'un tableau : meme regle que
+    findPreview() dans src/web.cpp. Sont acceptees la langue demandee ou celle par defaut, les unites
+    demandees ou celles par defaut ; la langue compte plus que les unites."""
+    best, best_score = None, -1
+    for entry in entries:
+        if entry["lang"] not in (lang, LANGUAGES[0]) or entry["units"] not in (units, UNITS[0]):
+            continue
+        score = 2 * (entry["lang"] == lang) + (entry["units"] == units)
+        if score > best_score:
+            best, best_score = entry, score
+    return best
+
+
 def write_web_header(frames):
     """src/web-previews.h : les apercus 128x64 de tous les tableaux, servis par la page web (web.cpp).
-    Une image par tableau dans la langue par defaut, plus une par autre langue si elle est differente."""
+    Une image par tableau avec les reglages par defaut, plus une par autre langue ou autres unites si
+    l'image que la page choisirait sinon (pick()) est differente."""
     lines = [
         "// Genere par tools/preview/generate.py (pio run -t previews) : ne pas modifier a la main.",
         "// Apercus 128x64 des tableaux de bord, en PNG, pour la page web (web.cpp).",
@@ -137,6 +159,7 @@ def write_web_header(frames):
         "struct Image {",
         "  const char* id;       // identifiant de la Layout",
         "  const char* lang;     // \"%s\", ou une autre langue si les textes du tableau y sont differents" % LANGUAGES[0],
+        "  const char* units;    // \"%s\", ou d'autres unites si le tableau y est different" % UNITS[0],
         "  const char* version;  // CRC du PNG : change avec l'image, pour le cache du navigateur",
         "  const uint8_t* png;",
         "  size_t size;",
@@ -145,20 +168,23 @@ def write_web_header(frames):
     ]
     entries = []
     total = 0
-    default = LANGUAGES[0]
-    for ppm in sorted((frames / default).glob("*.ppm")):
-        for lang in LANGUAGES:
-            png = small_png(*read_ppm(frames / lang / ppm.name))
-            if lang != default and png == small_png(*read_ppm(ppm)):
-                continue  # memes textes : l'image par defaut suffit
+    for ppm in sorted(variant_dir(frames, *VARIANTS[0]).glob("*.ppm")):
+        kept = []  # images de ce tableau deja retenues
+        for lang, units in VARIANTS:
+            png = small_png(*read_ppm(variant_dir(frames, lang, units) / ppm.name))
+            fallback = pick(kept, lang, units)
+            if fallback is not None and fallback["png"] == png:
+                continue  # la page trouverait deja la meme image
+            kept.append({"lang": lang, "units": units, "png": png})
             total += len(png)
             name = "PNG_%d" % len(entries)
-            lines.append("// %s (%s), %d octets" % (ppm.stem, lang, len(png)))
+            lines.append("// %s (%s, %s), %d octets" % (ppm.stem, lang, units, len(png)))
             lines.append("static const uint8_t %s[] = {" % name)
             for i in range(0, len(png), 20):
                 lines.append("  " + ",".join("0x%02x" % b for b in png[i:i + 20]) + ",")
             lines.append("};")
-            entries.append('  {"%s", "%s", "%08x", %s, sizeof(%s)},' % (ppm.stem, lang, zlib.crc32(png), name, name))
+            entries.append('  {"%s", "%s", "%s", "%08x", %s, sizeof(%s)},'
+                           % (ppm.stem, lang, units, zlib.crc32(png), name, name))
     lines += ["", "inline const Image IMAGES[] = {"] + entries + ["};", "", "}  // namespace WebPreviews", ""]
     header = ROOT / "src" / "web-previews.h"
     header.write_text("\n".join(lines), newline="\n")
@@ -174,14 +200,15 @@ def main():
     frames = BUILD / "frames"
     shutil.rmtree(frames, ignore_errors=True)  # pas de reste d'un tableau supprime ou renomme
     frames.mkdir()
-    # Toujours tous les tableaux, dans chaque langue : la page web a besoin de chacun ;
-    # les ids ne limitent que docs/
-    for lang in LANGUAGES:
-        (frames / lang).mkdir()
-        cmd = [str(exe), str(frames / lang), "--lang", lang]
+    # Toujours tous les tableaux, dans chaque langue et chaque systeme d'unites : la page web a besoin
+    # de chacun ; les ids ne limitent que docs/
+    for lang, units in VARIANTS:
+        out = variant_dir(frames, lang, units)
+        out.mkdir()
+        cmd = [str(exe), str(out), "--lang", lang, "--units", units]
         if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode != 0:
             sys.exit(1)
-    docs_frames = frames / LANGUAGES[0]
+    docs_frames = variant_dir(frames, *VARIANTS[0])
     known = sorted(ppm.stem for ppm in docs_frames.glob("*.ppm"))
     unknown = [i for i in args.ids if i not in known]
     if unknown:

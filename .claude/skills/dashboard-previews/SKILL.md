@@ -12,6 +12,14 @@ Les images `docs/<id>.png` du README sont produites par `tools/preview/` : le co
 Le même script réécrit `src/web-previews.h` (les images 128×64 en PNG, embarquées pour la page
 web de la carte), toujours pour tous les cadrans. Ce fichier généré se commite avec le reste.
 
+Les cadrans existent en anglais (langue par défaut) et en français (`I18n::tr` dans le code), en
+unités métriques (par défaut) et impériales (`Units::` dans le code : mph, miles, °F, psi).
+`docs/` est en anglais et en métrique. `src/web-previews.h` contient l'image par défaut de chaque
+cadran, plus celles des autres langues et unités quand elles diffèrent de l'image que la page
+choisirait sinon (`pick()` dans `generate.py`, `findPreview()` dans `src/web.cpp` : même règle).
+Les images 128×64 brutes de chaque variante restent dans
+`tools/preview/build/frames/<langue>-<unités>/` (`en-metric`, `fr-metric`, `en-imperial`, `fr-imperial`).
+
 ## 1. Préparer
 
 - Les bibliothèques doivent avoir été téléchargées par PlatformIO : `.pio/libdeps/esp32-dev/lvgl`
@@ -51,7 +59,11 @@ Chercher :
 - du texte coupé, des chiffres qui se chevauchent ou qui sortent de leur fenêtre ;
 - des aiguilles ou des barregraphes qui ne correspondent pas aux valeurs ;
 - des voyants allumés ou éteints à tort ;
-- des éléments qui débordent sur la jonction des deux dalles (x = 64) sans le vouloir.
+- des éléments qui débordent sur la jonction des deux dalles (x = 64) sans le vouloir ;
+- un libellé anglais ou français, ou une valeur impériale (mph, °F sur trois chiffres, psi), qui ne
+  tient pas à sa place ; une échelle en mph aux chiffres trop serrés. Pour voir une autre variante,
+  la convertir depuis `tools/preview/build/frames/<langue>-<unités>/<id>.ppm` (fonctions
+  `read_ppm`, `render_leds` et `write_png` de `generate.py`) dans un dossier temporaire.
 
 Signaler ces défauts à l'utilisateur avec l'image concernée. Ne pas corriger le dessin d'un cadran
 sans qu'il le demande : l'aperçu montre le code tel qu'il est.

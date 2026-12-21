@@ -5,7 +5,7 @@
 // Tableau inspire du combine a cristaux liquides de la Corvette C4 (1984) : deux barregraphes faits de
 // fines barres horizontales qui montent en penchant vers la droite, chiffres orange 7 segments dont les
 // segments eteints restent visibles en fantome.
-//   a gauche : vitesse en barregraphe (0 a 240 km/h) et en chiffres
+//   a gauche : vitesse en barregraphe (0 a 240 km/h, ou 0 a 160 mph) et en chiffres
 //   au centre : eau et huile dans deux fenetres cerclees d'orange, essence en barres entre les deux,
 //               rapport, distance parcourue, clignotants, feux de route et voyants
 //   a droite : compte-tours en barregraphe, regime en centaines de tr/min, fleche de passage de rapport
@@ -23,7 +23,7 @@ static const uint32_t ARROW_ON = 0xFFD000, ARROW_GHOST = 0x282000;
 static const float WATER_HOT = 110;
 static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
-static const int SPEED_TOP = 240, SPEED_STEP = 40;  // km/h
+static int speedTop;  // km/h ou mph, selon les unites
 
 // ---- Barregraphes ----
 
@@ -96,33 +96,47 @@ static void showDigits(int first, const char* text, uint32_t on) {
   for (int i = 0; text[i]; i++) Segments::showDigit(first + 7 * i, text[i], on, ORANGE_GHOST);
 }
 
-// Fenetre cerclee d'orange : temperature sur trois chiffres (le premier n'est jamais qu'un 1) et nom dessous
+// Fenetre cerclee d'orange : temperature sur trois chiffres et nom dessous. En degres C, le premier chiffre
+// n'est jamais qu'un 1 ; en degres F (jusqu'a 2xx), il faut trois chiffres complets et un pixel de plus
 struct Window {
-  int hundred;  // les deux segments du chiffre des centaines
-  int digits;   // dizaines et unites
+  int hundred;  // les deux segments du 1 des centaines ; -1 en degres F
+  int digits;   // dizaines et unites, ou les trois chiffres en degres F
 };
 
+static int windowWidth() { return Units::imperial() ? 18 : 17; }
+
 static void buildWindow(Window& win, int x, const char* name) {
-  const int w = 17, h = 17;
+  const int w = windowWidth(), h = 17;
   Segments::add(x + 1, 0, w - 2, 1, FRAME);  // coins laisses vides : contour arrondi
   Segments::add(x + 1, h - 1, w - 2, 1, FRAME);
   Segments::add(x, 1, 1, h - 2, FRAME);
   Segments::add(x + w - 1, 1, 1, h - 2, FRAME);
-  win.hundred = Segments::add(x + 3, 3, 1, 2, ORANGE_GHOST);
-  Segments::add(x + 3, 6, 1, 2, ORANGE_GHOST);
-  win.digits = addDigits(2, x + 5, 2, MINI_W, MINI_H, 1, 1);
+  if (Units::imperial()) {
+    win.hundred = -1;
+    win.digits = addDigits(3, x + 2, 2, MINI_W, MINI_H, 1, 1);
+  } else {
+    win.hundred = Segments::add(x + 3, 3, 1, 2, ORANGE_GHOST);
+    Segments::add(x + 3, 6, 1, 2, ORANGE_GHOST);
+    win.digits = addDigits(2, x + 5, 2, MINI_W, MINI_H, 1, 1);
+  }
   makeText(x + 1, 10, w - 2, fontTiny, ORANGE, LV_TEXT_ALIGN_CENTER, name);
 }
 
-static void showWindow(const Window& win, float value, bool alert) {
-  int v = (int)lroundf(value);
+// celsius : la temperature recue du jeu, affichee dans l'unite choisie
+static void showWindow(const Window& win, float celsius, bool alert) {
+  int v = (int)lroundf(Units::temperature(celsius));
+  int top = win.hundred < 0 ? 999 : 199;
   if (v < 0) v = 0;
-  if (v > 199) v = 199;
+  if (v > top) v = top;
   uint32_t on = alert ? RED_ON : ORANGE;
-  Segments::set(win.hundred, v >= 100 ? on : ORANGE_GHOST);
-  Segments::set(win.hundred + 1, v >= 100 ? on : ORANGE_GHOST);
   char text[4];
-  snprintf(text, sizeof(text), v >= 100 ? "%02d" : "%2d", v % 100);
+  if (win.hundred < 0) {
+    snprintf(text, sizeof(text), "%3d", v);
+  } else {
+    Segments::set(win.hundred, v >= 100 ? on : ORANGE_GHOST);
+    Segments::set(win.hundred + 1, v >= 100 ? on : ORANGE_GHOST);
+    snprintf(text, sizeof(text), v >= 100 ? "%02d" : "%2d", v % 100);
+  }
   showDigits(win.digits, text, on);
 }
 
@@ -154,10 +168,11 @@ static void build() {
   Segments::begin();
 
   // Vitesse
+  speedTop = Units::imperial() ? 160 : 240;
   buildBand(speedBand, 14);
-  labelBand(speedBand, SPEED_TOP, SPEED_STEP, 1);
+  labelBand(speedBand, speedTop, 40, 1);
   speedDigits = addDigits(3, 24, 43, BIG_W, BIG_H, 2, 1);
-  makeText(24, 59, 23, fontTiny, ORANGE, LV_TEXT_ALIGN_CENTER, "KM/H");
+  makeText(24, 59, 23, fontTiny, ORANGE, LV_TEXT_ALIGN_CENTER, Units::speedUnit(true));
 
   // Compte-tours
   buildBand(tachBand, 101);
@@ -168,7 +183,7 @@ static void build() {
   Segments::add(94, 7, 3, 5, ARROW_GHOST);
 
   // Centre : fenetres et essence
-  buildWindow(water, 47, I18n::tr("H2O", "EAU"));
+  buildWindow(water, 64 - windowWidth(), I18n::tr("H2O", "EAU"));  // jusqu'au bord de la dalle de gauche
   buildWindow(oil, 72, I18n::tr("OIL", "HUI"));
   fuelFirst = Segments::count();
   for (int j = 0; j < FUEL_BARS; j++) Segments::add(65, 15 - 2 * j, 6, 1, BAR_GHOST);
@@ -204,8 +219,9 @@ static void reset() {
 static void render(const OutGauge::Data& d, uint32_t nowMs) {
   char text[8];
 
-  showBand(speedBand, d.speedKmh, SPEED_TOP, INFINITY);
-  int speed = (int)lroundf(d.speedKmh);
+  float shownSpeed = Units::speed(d.speedKmh);
+  showBand(speedBand, shownSpeed, speedTop, INFINITY);
+  int speed = (int)lroundf(shownSpeed);
   snprintf(text, sizeof(text), "%3d", speed > 999 ? 999 : speed);
   showDigits(speedDigits, text, ORANGE);
 
@@ -232,12 +248,13 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   uint32_t fuelOn = d.fuel < FUEL_LOW ? RED_ON : BAR;
   for (int j = 0; j < FUEL_BARS; j++) Segments::set(fuelFirst + j, j < fuel ? fuelOn : BAR_GHOST);
 
-  // Trajet : distance parcourue depuis le debut de la partie, au dixieme sous 100 km
+  // Trajet : distance parcourue depuis le debut de la partie, au dixieme sous 100 km (ou miles)
   if (lastMs != 0 && nowMs - lastMs < 1000) tripKm += d.speedKmh * (nowMs - lastMs) / 3600000.0f;
   lastMs = nowMs;
-  int tenths = (int)(tripKm * 10);
+  float trip = Units::distance(tripKm);
+  int tenths = (int)(trip * 10);
   if (tenths < 1000) snprintf(text, sizeof(text), "%2d%d", tenths / 10, tenths % 10);
-  else snprintf(text, sizeof(text), "%3d", (int)tripKm % 1000);
+  else snprintf(text, sizeof(text), "%3d", (int)trip % 1000);
   showDigits(tripDigits, text, ORANGE);
   Segments::set(tripDot, tenths < 1000 ? ORANGE : ORANGE_GHOST);
 

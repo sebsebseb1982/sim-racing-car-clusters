@@ -28,7 +28,7 @@ static const int FUEL_X = 0, WATER_X = 108;           // centres (10, 53) et (11
 static const int SMALL_START = 200, SMALL_SWEEP = 140;  // arc en haut, de gauche a droite
 static const int OIL_SIZE = 15, OIL_X = 84, OIL_Y = 39;  // dans le bas du compte-tours, centre (91, 46)
 
-static const int SPEED_MAX = 300;
+static int speedMax;  // km/h ou mph, selon les unites : fin de l'echelle du compteur
 static const float WATER_MIN = 50, WATER_MAX = 130;
 static const float OIL_MIN = 50, OIL_MAX = 150;
 static const float WATER_HOT = 110;
@@ -57,14 +57,18 @@ static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - siz
 
 static void makeSpeedometer() {
   static const char* LABELS[] = {"0", "50", "100", "150", "200", "250", "300", nullptr};
+  static const char* LABELS_MPH[] = {"0", "40", "80", "120", "160", "200", nullptr};
   const int cx = SPEEDO_X + BIG_SIZE / 2, cy = BIG_Y + BIG_SIZE / 2;
+  bool mph = Units::imperial();
+  speedMax = mph ? 200 : 300;
   makeDisc(SPEEDO_X, BIG_Y, BIG_SIZE, FACE, 1, CHROME);
-  lv_obj_t* s = makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, BIG_START, BIG_SWEEP, 31, 5, 4, 2, WHITE);  // tous les 10 km/h
-  lv_scale_set_range(s, 0, SPEED_MAX);
-  lv_scale_set_text_src(s, LABELS);
+  // Une graduation tous les 10 km/h ou 10 mph
+  lv_obj_t* s = makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, BIG_START, BIG_SWEEP, mph ? 21 : 31, mph ? 4 : 5, 4, 2, WHITE);
+  lv_scale_set_range(s, 0, speedMax);
+  lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(s, true);
   lv_obj_set_style_pad_radial(s, -9, LV_PART_INDICATOR);
-  makeText(cx - 8, 44, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "km/h");
+  makeText(cx - 8, 44, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
   makeNeedle(speedNeedle, cx, cy, 22, 2, NEEDLE);
   makeHub(cx, cy, 9);
 }
@@ -127,7 +131,7 @@ static void build() {
   makeBox(30, 54, 68, 10, LCD_BG);
   gearText = makeText(32, 55, 8, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_LEFT, "N");
   speedText = makeText(44, 55, 32, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_RIGHT, "0");
-  makeText(78, 57, 16, fontTiny, LCD_TEXT, LV_TEXT_ALIGN_LEFT, "km/h");
+  makeText(78, 57, 16, fontTiny, LCD_TEXT, LV_TEXT_ALIGN_LEFT, Units::speedUnit());
 
   // Voyants dans les espaces libres autour du haut des grands cadrans
   signalLeft = makeText(0, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
@@ -166,7 +170,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
 
   pointNeedle(rpmNeedle, BIG_START + (int)(BIG_SWEEP * clamp01(d.rpm / tachTop)));
-  pointNeedle(speedNeedle, BIG_START + (int)(BIG_SWEEP * clamp01(d.speedKmh / SPEED_MAX)));
+  float speed = Units::speed(d.speedKmh);
+  pointNeedle(speedNeedle, BIG_START + (int)(BIG_SWEEP * clamp01(speed / speedMax)));
   pointNeedle(oilNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01((d.oilTemp - OIL_MIN) / (OIL_MAX - OIL_MIN))));
   pointNeedle(fuelNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01(d.fuel)));
   pointNeedle(waterNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN))));
@@ -178,7 +183,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
   setTextColor(gearText, shift ? LCD_BG : LCD_TEXT);
 
-  snprintf(text, sizeof(text), "%d", (int)(d.speedKmh + 0.5f));
+  snprintf(text, sizeof(text), "%d", (int)(speed + 0.5f));
   setText(speedText, text);
 
   setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GREY);

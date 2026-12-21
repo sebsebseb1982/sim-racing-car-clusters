@@ -93,7 +93,7 @@ static void build() {
   for (int i = 0; i < GEAR_DIGITS; i++) addDigit(4 + i * 15, 27);
   firstSpeed = Segments::count();
   for (int i = 0; i < SPEED_DIGITS; i++) addDigit(46 + i * 16, 27);
-  makeText(93, 44, 16, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "KM/H");
+  makeText(93, 44, 16, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, Units::speedUnit(true));
 
   firstWater = Segments::count();
   for (int j = 0; j < WATER_SEGMENTS; j++) {
@@ -111,7 +111,7 @@ static void build() {
   lampOil = makeText(69, 51, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "OIL");
   signalRight = makeText(120, 50, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "b");
 
-  tripText = makeBoxText(0, 30, LV_TEXT_ALIGN_RIGHT, "0.0KM");
+  tripText = makeBoxText(0, 30, LV_TEXT_ALIGN_RIGHT, "");
   clockText = makeBoxText(33, 24, LV_TEXT_ALIGN_CENTER, "--:--");
   oilText = makeBoxText(60, 30, LV_TEXT_ALIGN_CENTER, I18n::tr("OIL --", "HUI --"));
   makeBox(93, 57, 35, 7, BOX_BG);
@@ -144,7 +144,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     setSegment(firstBar + i, red ? (on ? RED_ON : RED_GHOST) : (on ? VFD : VFD_GHOST));
   }
 
-  int speed = (int)(d.speedKmh + 0.5f);
+  int speed = (int)(Units::speed(d.speedKmh) + 0.5f);
   if (speed > 999) speed = 999;
   snprintf(text, sizeof(text), "%*d", SPEED_DIGITS, speed);
   for (int i = 0; i < SPEED_DIGITS; i++) showDigit(firstSpeed + 7 * i, text[i], VFD);
@@ -169,8 +169,9 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   // Trajet : distance parcourue depuis le debut de la partie
   if (lastMs != 0 && nowMs - lastMs < 1000) tripKm += d.speedKmh * (nowMs - lastMs) / 3600000.0f;
   lastMs = nowMs;
-  if (tripKm < 1000) snprintf(text, sizeof(text), "%.1fKM", tripKm);
-  else snprintf(text, sizeof(text), "%dKM", (int)tripKm % 100000);
+  float trip = Units::distance(tripKm);
+  if (trip < 1000) snprintf(text, sizeof(text), "%.1f%s", trip, Units::distanceUnit());
+  else snprintf(text, sizeof(text), "%d%s", (int)trip % 100000, Units::distanceUnit());
   setText(tripText, text);
 
   time_t now = time(nullptr);
@@ -183,7 +184,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
   setText(clockText, text);
 
-  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)(d.oilTemp + 0.5f));
+  snprintf(text, sizeof(text), "%s %d", I18n::tr("OIL", "HUI"), (int)lroundf(Units::temperature(d.oilTemp)));
   setText(oilText, text);
   setTextColor(oilText, d.oilTemp >= OIL_HOT ? RED_ON : VFD);
 

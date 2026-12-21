@@ -3,6 +3,7 @@
 #include <ESPmDNS.h>
 #include <WiFi.h>
 #include "wifi-ota.h"
+#include "clock.h"
 #include "display.h"
 #include "i18n.h"
 #include "secrets.h"
@@ -10,8 +11,6 @@
 namespace WifiOta {
 
 static const char* HOSTNAME = "sim-racing-car-clusters";  // meme nom que upload_port dans platformio.ini
-// Heure de Paris, changements d'heure compris (horloge du tableau 911)
-static const char* TIME_ZONE = "CET-1CEST,M3.5.0,M10.5.0/3";
 
 static bool otaStarted = false;
 
@@ -26,7 +25,7 @@ static void startOta() {
   ArduinoOTA.onError([](ota_error_t error) { Serial.printf("OTA : erreur %u\n", error); });
   ArduinoOTA.begin();  // demarre aussi mDNS sous ce nom
   MDNS.addService("http", "tcp", 80);  // interface web
-  configTzTime(TIME_ZONE, "pool.ntp.org", "time.google.com");
+  Clock::begin();  // heure NTP (serveur et fuseau choisis sur la page web)
   otaStarted = true;
   Serial.printf("WiFi connecte, IP : %s, OTA active\n", WiFi.localIP().toString().c_str());
 }

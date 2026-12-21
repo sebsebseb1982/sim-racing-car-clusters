@@ -1,7 +1,8 @@
 // Aperçu des tableaux de bord sur PC : le code des cadrans (src/dashboards) est compile tel quel avec
 // LVGL, recoit des donnees de conduite fixes, et chaque image 128x64 est enregistree en PPM.
-//   preview <dossier de sortie> [--lang fr] [id...]  ->  <id>.ppm pour chaque tableau (ou seulement ceux
-//   nommes), avec les textes de la langue choisie (anglais par defaut)
+//   preview <dossier de sortie> [--lang fr] [--units imperial] [id...]  ->  <id>.ppm pour chaque tableau
+//   (ou seulement ceux nommes), avec les textes de la langue choisie (anglais par defaut) et dans les unites
+//   choisies (metriques par defaut)
 #include <stdio.h>
 #include <string.h>
 #include <lvgl.h>
@@ -70,6 +71,14 @@ int main(int argc, char** argv) {
     if (strcmp(argv[i], "--lang") == 0) {
       if (i + 1 >= argc || !I18n::parse(argv[i + 1], I18n::language)) {
         fprintf(stderr, "--lang : en ou fr\n");
+        return 2;
+      }
+      i++;
+      continue;
+    }
+    if (strcmp(argv[i], "--units") == 0) {
+      if (i + 1 >= argc || !Units::parse(argv[i + 1], Units::system)) {
+        fprintf(stderr, "--units : metric ou imperial\n");
         return 2;
       }
       i++;

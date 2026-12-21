@@ -6,6 +6,8 @@
 #include "outgauge.h"
 #include "dashboard.h"
 #include "i18n.h"
+#include "units.h"
+#include "clock.h"
 #include "web.h"
 
 static const uint32_t WIFI_TIMEOUT_MS = 15000;  // attente max du WiFi au demarrage
@@ -112,6 +114,8 @@ void setup() {
   Serial.printf("Rafraichissement dalle : %d Hz\n", hz);
 
   I18n::load();
+  Units::load();
+  Clock::load();
   // Police par defaut d'Adafruit GFX : pas d'accents, 21 caracteres au plus sur 128 px
   showMessage(I18n::tr("Connecting", "Connexion"), "WiFi...");
   if (WifiOta::setup(WIFI_TIMEOUT_MS)) {

@@ -3,6 +3,7 @@
 #include <lvgl.h>
 #include "../i18n.h"
 #include "../outgauge.h"
+#include "../units.h"
 
 namespace Dashboard {
 
