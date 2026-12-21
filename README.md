@@ -120,6 +120,17 @@ Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche gris
 - **au centre, en bas**, la température d'huile, l'essence et la température d'eau, avec leur zone rouge. L'icône passe au rouge en surchauffe ou en réserve. L'huile remplace le voltmètre de la voiture, car le jeu ne transmet pas la tension ;
 - les voyants ronds, sombres une fois éteints : feux de route et batterie à gauche, huile et frein à main au centre, ABS et TC à droite. Les flèches des clignotants sont de part et d'autre du turbo.
 
+### Lexus IS 300
+
+![Lexus IS 300](docs/is300.png)
+
+Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent, des cadrans anthracite et des aiguilles rouges, avec un grand compteur qui passe devant les deux autres cadrans.
+
+- **au centre**, le compteur de vitesse, jusqu'à 260 km/h. Son cœur est un disque argent avec trois petits cadrans, disposés comme sur la voiture : pression du turbo en haut (de 0 à 1,2 bar, l'aiguille reste à 0 sans turbo), température d'huile à droite, température d'eau en bas. Le turbo et l'huile remplacent l'économètre et le voltmètre, car le jeu ne transmet ni la consommation ni la tension. Les icônes de l'huile et de l'eau passent au rouge en surchauffe ;
+- **à gauche**, le compte-tours, en milliers de tr/min, qui part de 6 heures, avec sa zone rouge en graduations et chiffres rouges ;
+- **à droite**, l'essence, plein (F) en haut et vide (E) à droite ; la pompe passe à l'orange en réserve. Dessous, le LCD vert montre le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport) et la distance parcourue depuis le début de la partie ;
+- **en haut**, les voyants : clignotant gauche, frein à main, ABS et batterie d'un côté, huile, TC, feux de route et clignotant droit de l'autre.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -154,10 +165,10 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 140 au lieu de 220 pour la BMW E36) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 160 au lieu de 260 pour l'IS 300, 140 au lieu de 220 pour la BMW E36) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
-| Pression du turbo (Sport, Delta) | bar | psi (fin d'échelle de la Delta : 18 au lieu de 1,2) |
+| Pression du turbo (Sport, Delta, IS 300) | bar | psi (fin d'échelle de la Delta et de l'IS 300 : 18 au lieu de 1,2) |
 
 Les jauges sans chiffres (eau, huile) et les seuils d'alerte ne changent pas. Sur la C4, les fenêtres de température gagnent un pixel de large en impérial, pour un troisième chiffre complet (230 °F). Changer d'unités recrée le cadran affiché.
 
@@ -242,7 +253,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`, `is300`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

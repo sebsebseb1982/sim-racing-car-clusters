@@ -28,10 +28,11 @@ extern const Layout FIAT_500;           // fiat500.cpp
 extern const Layout PAGANI;             // pagani.cpp
 extern const Layout CLIO;               // clio.cpp
 extern const Layout DELTA;              // delta.cpp
+extern const Layout IS300;              // is300.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
-inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO, &DELTA};
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO, &DELTA, &IS300};
 inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
 
 namespace Ui {
