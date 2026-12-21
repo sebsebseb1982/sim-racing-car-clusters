@@ -73,7 +73,7 @@ lv_scale_section_t* addSection(lv_obj_t* scale, uint32_t color, int arcWidth, bo
 // Aiguille tournant autour de (cx, cy) ; angle en degres, 0 = 3 heures, sens horaire (comme LVGL)
 struct Needle {
   lv_obj_t* line;
-  int length;
+  int cx, cy, length;
   int angle;
   lv_point_precise_t points[2];  // LVGL garde ce pointeur : la structure ne doit pas bouger
 };

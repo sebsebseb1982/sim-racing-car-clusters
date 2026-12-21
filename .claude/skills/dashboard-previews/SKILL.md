@@ -9,6 +9,8 @@ Les images `docs/<id>.png` du README sont produites par `tools/preview/` : le co
 `src/dashboards/` est compilé tel quel avec LVGL sur PC (CMake), reçoit les données fixes de
 `drivingData()` dans `tools/preview/preview.cpp`, et chaque image 128×64 est convertie en PNG
 « LED » par `tools/preview/generate.py`. `<id>` est le premier champ de la `Layout` du cadran.
+Le même script réécrit `src/web-previews.h` (les images 128×64 en PNG, embarquées pour la page
+web de la carte), toujours pour tous les cadrans. Ce fichier généré se commite avec le reste.
 
 ## 1. Préparer
 
@@ -74,5 +76,6 @@ de ce que montre le cadran.
 
 ## 5. Conclure
 
-Dire quelles images ont changé (`git status docs/`) et ce que la vérification a relevé.
+Dire quelles images ont changé (`git status docs/ src/web-previews.h`) ; rappeler qu'il faut
+recompiler et téléverser le firmware pour que la page web montre les nouveaux aperçus et ce que la vérification a relevé.
 Ne pas commiter sans demande.

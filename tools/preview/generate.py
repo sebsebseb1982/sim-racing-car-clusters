@@ -1,4 +1,5 @@
-"""Genere les apercus des tableaux de bord (docs/<id>.png) a partir du vrai code des cadrans.
+"""Genere les apercus des tableaux de bord (docs/<id>.png) a partir du vrai code des cadrans,
+ainsi que src/web-previews.h : les memes images en 128x64, embarquees pour la page web.
 
     python tools/preview/generate.py            # tous les tableaux
     python tools/preview/generate.py 911 bmw    # seulement ceux-la (identifiants des Layout)
@@ -89,16 +90,70 @@ def render_leds(width, height, pixels):
     return out_w, out_h, rows
 
 
-def write_png(path, width, height, rows):
-    def chunk(kind, body):
-        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+def png_chunk(kind, body):
+    return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
+
+def write_png(path, width, height, rows):
     raw = b"".join(b"\x00" + bytes(row) for row in rows)
     png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(raw, 9))
-    png += chunk(b"IEND", b"")
+    png += png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    png += png_chunk(b"IDAT", zlib.compress(raw, 9))
+    png += png_chunk(b"IEND", b"")
     path.write_bytes(png)
+
+
+def small_png(width, height, pixels):
+    """Image a la taille de la dalle, une couleur par pixel : en palette si possible (le plus leger)."""
+    colors = sorted({pixels[i:i + 3] for i in range(0, len(pixels), 3)})
+    if len(colors) <= 256:
+        index = {c: i for i, c in enumerate(colors)}
+        data = bytes(index[pixels[i:i + 3]] for i in range(0, len(pixels), 3))
+        header = struct.pack(">IIBBBBB", width, height, 8, 3, 0, 0, 0)
+        palette = png_chunk(b"PLTE", b"".join(colors))
+        stride = width
+    else:
+        data, header, palette, stride = pixels, struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0), b"", width * 3
+    raw = b"".join(b"\x00" + data[y * stride:(y + 1) * stride] for y in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", header) + palette
+            + png_chunk(b"IDAT", zlib.compress(raw, 9)) + png_chunk(b"IEND", b""))
+
+
+def write_web_header(frames):
+    """src/web-previews.h : les apercus 128x64 de tous les tableaux, servis par la page web (web.cpp)."""
+    lines = [
+        "// Genere par tools/preview/generate.py (pio run -t previews) : ne pas modifier a la main.",
+        "// Apercus 128x64 des tableaux de bord, en PNG, pour la page web (web.cpp).",
+        "#pragma once",
+        "#include <stddef.h>",
+        "#include <stdint.h>",
+        "",
+        "namespace WebPreviews {",
+        "",
+        "struct Image {",
+        "  const char* id;       // identifiant de la Layout",
+        "  const char* version;  // CRC du PNG : change avec l'image, pour le cache du navigateur",
+        "  const uint8_t* png;",
+        "  size_t size;",
+        "};",
+        "",
+    ]
+    entries = []
+    total = 0
+    for n, ppm in enumerate(sorted(frames.glob("*.ppm"))):
+        png = small_png(*read_ppm(ppm))
+        total += len(png)
+        name = "PNG_%d" % n
+        lines.append("// %s, %d octets" % (ppm.stem, len(png)))
+        lines.append("static const uint8_t %s[] = {" % name)
+        for i in range(0, len(png), 20):
+            lines.append("  " + ",".join("0x%02x" % b for b in png[i:i + 20]) + ",")
+        lines.append("};")
+        entries.append('  {"%s", "%08x", %s, sizeof(%s)},' % (ppm.stem, zlib.crc32(png), name, name))
+    lines += ["", "inline const Image IMAGES[] = {"] + entries + ["};", "", "}  // namespace WebPreviews", ""]
+    header = ROOT / "src" / "web-previews.h"
+    header.write_text("\n".join(lines), newline="\n")
+    print("%s (%d apercus, %d octets)" % (header.relative_to(ROOT), len(entries), total))
 
 
 def main():
@@ -110,15 +165,23 @@ def main():
     frames = BUILD / "frames"
     shutil.rmtree(frames, ignore_errors=True)  # pas de reste d'un tableau supprime ou renomme
     frames.mkdir()
-    if subprocess.run([str(exe), str(frames), *args.ids]).returncode != 0:
+    # Toujours tous les tableaux : la page web a besoin de chacun ; les ids ne limitent que docs/
+    if subprocess.run([str(exe), str(frames)], stdout=subprocess.DEVNULL).returncode != 0:
         sys.exit(1)
+    known = sorted(ppm.stem for ppm in frames.glob("*.ppm"))
+    unknown = [i for i in args.ids if i not in known]
+    if unknown:
+        sys.exit("Tableau inconnu : %s. Identifiants : %s" % (", ".join(unknown), " ".join(known)))
     DOCS.mkdir(exist_ok=True)
     for ppm in sorted(frames.glob("*.ppm")):
+        if args.ids and ppm.stem not in args.ids:
+            continue
         width, height, pixels = read_ppm(ppm)
         out_w, out_h, rows = render_leds(width, height, pixels)
         png = DOCS / (ppm.stem + ".png")
         write_png(png, out_w, out_h, rows)
         print(png.relative_to(ROOT))
+    write_web_header(frames)
 
 
 if __name__ == "__main__":

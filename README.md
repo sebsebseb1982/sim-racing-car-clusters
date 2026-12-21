@@ -106,7 +106,7 @@ flowchart LR
 
 1. **Télémétrie.** BeamNG.drive envoie en continu des paquets UDP au format *OutGauge* : vitesse, régime, rapport, turbo, températures, essence, pédales et voyants. [outgauge-decode.cpp](src/outgauge-decode.cpp) vérifie le paquet, le convertit (m/s en km/h, numérotation des rapports…) et borne les valeurs aberrantes. [outgauge.cpp](src/outgauge.cpp) lit tous les paquets en attente et ne garde que le plus récent.
 2. **Dessin.** Chaque cadran est construit avec [LVGL](https://lvgl.io) : échelles, aiguilles, textes, disques. À chaque paquet, le cadran met à jour ses objets, et LVGL ne redessine que les zones qui ont changé. Ces zones sont recopiées pixel par pixel sur les dalles. Les chiffres utilisent les polices d'Adafruit GFX (un bit par pixel), plus nettes sur des LED que les polices lissées de LVGL.
-3. **Choix du cadran.** La page web de la carte affiche un bouton par cadran. Le choix est enregistré en mémoire flash (NVS) et retrouvé au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
+3. **Choix du cadran.** La page web de la carte affiche une vignette par cadran : son aperçu 128×64 (le même que dans ce README), agrandi avec une grille de LED en CSS. Le choix est enregistré en mémoire flash (NVS) et retrouvé au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
 4. **Hors partie.** Au démarrage, la carte affiche son adresse IP. Quand le jeu n'envoie plus rien depuis 3 secondes, un écran d'attente rappelle l'adresse et le port à saisir dans le jeu. Un cadran choisi sur la page web hors partie s'affiche 5 secondes avec des valeurs moteur arrêté, pour avoir un aperçu.
 
 ### Contraintes de mémoire
@@ -158,10 +158,12 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
 
 Les images de ce README sont produites par [tools/preview/](tools/preview/). Ce petit programme compile les fichiers de `src/dashboards/` tels quels avec LVGL sur PC, leur envoie des données de conduite fixes, puis enregistre chaque image 128×64 en PNG avec un rendu « LED ».
 
+Le même script écrit aussi [src/web-previews.h](src/web-previews.h) : les images à leur taille réelle (128×64, en palette, environ 2 Ko chacune), embarquées dans le firmware et servies par la page web. Ce fichier contient toujours tous les cadrans, même quand on n'en demande que quelques-uns. Après avoir ajouté ou modifié un cadran, relancer le script puis recompiler : un cadran sans aperçu apparaît sur la page avec son nom seul.
+
 ```
 pio pkg install                            # une fois : télécharge LVGL et Adafruit GFX
-python tools/preview/generate.py           # écrit docs/<identifiant>.png pour chaque cadran
-python tools/preview/generate.py 911 bmw   # seulement ces cadrans
+python tools/preview/generate.py           # écrit docs/<identifiant>.png pour chaque cadran, et src/web-previews.h
+python tools/preview/generate.py 911 bmw   # seulement ces cadrans dans docs/ (src/web-previews.h : tous)
 ```
 
 La commande `pio run -t previews` fait la même chose. On la trouve aussi dans la barre latérale de PlatformIO : *Project Tasks › esp32-dev › Custom › Apercus des cadrans*.
@@ -179,6 +181,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
 | [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
+| [src/web-previews.h](src/web-previews.h) | Aperçus des cadrans pour la page web (généré par `tools/preview/generate.py`) |
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
 | [tools/preview/](tools/preview/) | Aperçus des cadrans sur PC |
