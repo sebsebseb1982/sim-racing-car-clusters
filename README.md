@@ -62,7 +62,7 @@ Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert o
 
 - en haut, le compte-tours en barregraphe qui monte en courbe, avec sa zone rouge ;
 - au centre, le rapport (à gauche) et la vitesse en chiffres 7 segments ;
-- à droite, la température d'eau en barregraphe vertical (jaune à froid, rouge en surchauffe) ;
+- à droite, la température d'eau en barregraphe vertical (jaune à froid, tout en rouge en surchauffe) ;
 - en bas, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
 
 ### Chevrolet Corvette C4
@@ -72,7 +72,7 @@ Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert o
 Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregraphes faits de fines barres horizontales qui montent en penchant vers la droite, et des chiffres orange dont les segments éteints restent visibles en fantôme.
 
 - **à gauche**, la vitesse en barregraphe (0 à 240 km/h) et en chiffres ;
-- **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
+- **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence et la pompe en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
 - **à droite**, le compte-tours en barregraphe avec sa zone rouge, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
 
 ### Fiat 500 (Veglia)
@@ -108,6 +108,18 @@ Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau 
 - **au centre, en haut**, le panneau gris avec l'essence (à gauche, réserve en rouge en bas) et la température d'eau (à droite, zone rouge en haut), face à face comme sur la voiture ;
 - **au centre, en bas**, le pavé de voyants noir dans son cadre argent : STOP (rouge, eau ou huile en surchauffe) et feux de route, clignotants et réserve d'essence, TC et ABS, puis batterie, huile et frein à main.
 
+### Lancia Delta Integrale
+
+![Lancia Delta Integrale](docs/delta.png)
+
+Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche grise, des cadrans noirs, et des graduations, chiffres et aiguilles jaunes.
+
+- **à gauche**, le compteur de vitesse (jusqu'à 240 km/h), qui part de 9 heures. Dans le quart sans échelle, le totaliseur à tambours montre la distance parcourue depuis le début de la partie, avec les dixièmes sur fond rouge ;
+- **à droite**, le compte-tours en centaines de tr/min, qui part de 3 heures et passe par le bas, comme sur la voiture. L'échelle va jusqu'à 90 (9 000 tr/min) et s'agrandit au-delà. Dans le quart sans échelle, le rapport engagé : rouge en marche arrière, il clignote en rouge quand il faut monter un rapport ;
+- **au centre, en haut**, la pression du turbo, de 0 à 1,2 bar. L'aiguille reste à 0 si le véhicule n'a pas de turbo ;
+- **au centre, en bas**, la température d'huile, l'essence et la température d'eau, avec leur zone rouge. L'icône passe au rouge en surchauffe ou en réserve. L'huile remplace le voltmètre de la voiture, car le jeu ne transmet pas la tension ;
+- les voyants ronds, sombres une fois éteints : feux de route et batterie à gauche, huile et frein à main au centre, ABS et TC à droite. Les flèches des clignotants sont de part et d'autre du turbo.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -142,10 +154,10 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4 et la Clio, 140 au lieu de 220 pour la BMW E36) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 140 au lieu de 220 pour la BMW E36) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
-| Pression du turbo (Sport) | bar | psi |
+| Pression du turbo (Sport, Delta) | bar | psi (fin d'échelle de la Delta : 18 au lieu de 1,2) |
 
 Les jauges sans chiffres (eau, huile) et les seuils d'alerte ne changent pas. Sur la C4, les fenêtres de température gagnent un pixel de large en impérial, pour un troisième chiffre complet (230 °F). Changer d'unités recrée le cadran affiché.
 
@@ -230,7 +242,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

@@ -106,15 +106,17 @@ static lv_obj_t* makeSmallDial(int x, Needle& needle) {
 }
 
 static void makeFuel() {
-  fuelIcon = makeText(FUEL_X + 6, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
   lv_obj_t* s = makeSmallDial(FUEL_X, fuelNeedle);
+  // Apres le cadran, dont le disque la cacherait
+  fuelIcon = makeText(FUEL_X + 6, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
   lv_scale_set_section_range(s, addSection(s, RED, 2, true), 0, (int)(FUEL_LOW * 100));
   makeHub(FUEL_X + SMALL_SIZE / 2, SMALL_Y + SMALL_SIZE / 2, 3);
 }
 
 static void makeWater() {
-  waterIcon = makeText(WATER_X + 7, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
   lv_obj_t* s = makeSmallDial(WATER_X, waterNeedle);
+  // Apres le cadran, dont le disque la cacherait
+  waterIcon = makeText(WATER_X + 7, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
   lv_scale_set_range(s, (int)WATER_MIN, (int)WATER_MAX);
   // Repere bleu (froid) et rouge (chaud) aux deux bouts, comme sur la voiture
   lv_scale_set_section_range(s, addSection(s, BLUE, 2, false), (int)WATER_MIN, (int)WATER_MIN + 12);

@@ -227,16 +227,15 @@ void pointNeedle(Needle& needle, int angle) {
 }
 
 int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, TachLabels& labels, bool labelZero,
-                  int labelEvery) {
-  static const int MIN_DIAL = 8;  // graduation maximale minimale, en milliers de tr/min
+                  int labelEvery, int minTop, int labelFactor) {
   int top = (int)((maxRpm + 999) / 1000);
-  if (top < MIN_DIAL) top = MIN_DIAL;
+  if (top < minTop) top = minTop;
   int step = (top + 9) / 10;  // 10 grandes graduations au plus
   int majors = (top + step - 1) / step;
   top = majors * step;
   for (int i = 0; i <= majors; i++) {
     if ((i == 0 && !labelZero) || i % labelEvery) labels.text[i][0] = 0;
-    else snprintf(labels.text[i], sizeof(labels.text[i]), "%d", i * step);
+    else snprintf(labels.text[i], sizeof(labels.text[i]), "%d", i * step * labelFactor);
     labels.list[i] = labels.text[i];
   }
   labels.list[majors + 1] = nullptr;

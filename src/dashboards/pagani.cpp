@@ -49,7 +49,7 @@ static int waterFirst, fuelFirst;
 static float tripKm = 0;
 static uint32_t lastMs = 0;
 static lv_obj_t *clockText, *speedText, *gearText, *oilText, *tripText;
-static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil;
+static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil, *fuelIcon;
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
@@ -132,7 +132,7 @@ static void build() {
   // Eau et essence, sous les cadrans
   makeText(0, 57, 8, fontIcons, GLOW, LV_TEXT_ALIGN_LEFT, "e");
   waterFirst = addBar(11);
-  makeText(81, 57, 8, fontIcons, GLOW, LV_TEXT_ALIGN_LEFT, "f");
+  fuelIcon = makeText(81, 57, 8, fontIcons, GLOW, LV_TEXT_ALIGN_LEFT, "f");
   fuelFirst = addBar(92);
 }
 
@@ -186,7 +186,10 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   setText(tripText, text);
 
   showBar(waterFirst, (d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN), d.waterTemp >= WATER_HOT ? RED : GLOW);
-  showBar(fuelFirst, d.fuel, d.fuel < FUEL_LOW ? AMBER : GLOW);
+  // Au moins une barre tant qu'il reste de l'essence ; l'icone garde l'alerte reservoir vide
+  uint32_t fuelColor = d.fuel < FUEL_LOW ? AMBER : GLOW;
+  showBar(fuelFirst, d.fuel > 0 ? LV_MAX(d.fuel, 1.0f / BAR_SEGMENTS) : 0, fuelColor);
+  setTextColor(fuelIcon, fuelColor);
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);

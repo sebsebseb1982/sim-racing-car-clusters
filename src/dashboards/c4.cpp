@@ -151,7 +151,7 @@ static int speedDigits, rpmDigits, gearDigit, tripDigits, tripDot, fuelFirst, ar
 static float maxRpm = DEFAULT_MAX_RPM;
 static float tripKm = 0;
 static uint32_t lastMs = 0;
-static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil;
+static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil, *fuelIcon;
 
 // Echelle du compte-tours selon le regime maximal : chiffres en centaines de tr/min (10, 20...)
 static int tachTop() {
@@ -187,7 +187,7 @@ static void build() {
   buildWindow(oil, 72, I18n::tr("OIL", "HUI"));
   fuelFirst = Segments::count();
   for (int j = 0; j < FUEL_BARS; j++) Segments::add(65, 15 - 2 * j, 6, 1, BAR_GHOST);
-  makeText(65, 18, 8, fontIcons, ORANGE, LV_TEXT_ALIGN_LEFT, "f");
+  fuelIcon = makeText(65, 18, 8, fontIcons, ORANGE, LV_TEXT_ALIGN_LEFT, "f");
 
   // Rapport et trajet
   gearDigit = addDigits(1, 50, 20, GEAR_W, GEAR_H, 2, 0);
@@ -245,7 +245,10 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   showWindow(oil, d.oilTemp, d.oilTemp >= OIL_HOT);
 
   int fuel = (int)lroundf(d.fuel * FUEL_BARS);
-  uint32_t fuelOn = d.fuel < FUEL_LOW ? RED_ON : BAR;
+  if (fuel == 0 && d.fuel > 0) fuel = 1;  // une barre rouge tant qu'il reste de l'essence
+  bool fuelLow = d.fuel < FUEL_LOW;
+  uint32_t fuelOn = fuelLow ? RED_ON : BAR;
+  setTextColor(fuelIcon, fuelLow ? RED_ON : ORANGE);
   for (int j = 0; j < FUEL_BARS; j++) Segments::set(fuelFirst + j, j < fuel ? fuelOn : BAR_GHOST);
 
   // Trajet : distance parcourue depuis le debut de la partie, au dixieme sous 100 km (ou miles)

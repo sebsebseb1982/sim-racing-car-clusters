@@ -42,6 +42,7 @@ static int barHeight(int i) { return 4 + (int)lroundf(3.0f * i / (BARS - 1)); }
 
 static const int WATER_SEGMENTS = 10;  // de bas en haut : 2 jaunes (froid), 6 verts, 2 rouges
 static const float WATER_MIN = 50, WATER_MAX = 130;
+static const float WATER_HOT = 110;
 static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
 static const int MAX_LABELS = 10;
@@ -53,7 +54,7 @@ static float tripKm = 0;
 static uint32_t lastMs = 0;
 static int firstBar, firstWater, firstSpeed, firstGear;
 static lv_obj_t* labels[MAX_LABELS];
-static lv_obj_t *tripText, *clockText, *oilText, *fuelText, *fuelIcon, *reserve;
+static lv_obj_t *tripText, *clockText, *oilText, *fuelText, *fuelIcon, *reserve, *waterIcon;
 static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil;
 
 // Chiffres sous les barres, selon l'echelle
@@ -100,7 +101,7 @@ static void build() {
     uint32_t ghost = j < 2 ? YELLOW_GHOST : j >= WATER_SEGMENTS - 2 ? RED_GHOST : VFD_GHOST;
     addSegment(120, 44 - 4 * j, 6, 3, ghost);
   }
-  makeText(111, 40, 8, fontIcons, VFD, LV_TEXT_ALIGN_LEFT, "e");
+  waterIcon = makeText(111, 40, 8, fontIcons, VFD, LV_TEXT_ALIGN_LEFT, "e");
 
   signalLeft = makeText(0, 50, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
   fullBeam = makeText(10, 50, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
@@ -157,14 +158,18 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   uint32_t gearColor = d.gear < 0 ? RED_ON : shift ? YELLOW_ON : VFD;
   for (int i = 0; i < GEAR_DIGITS; i++) showDigit(firstGear + 7 * i, text[i], gearColor);
 
+  // En surchauffe, toutes les barres allumees passent au rouge : celles du haut ne s'allument que plus tard
+  bool waterHot = d.waterTemp >= WATER_HOT;
   int lit = (int)lroundf(WATER_SEGMENTS * (d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN));
   for (int j = 0; j < WATER_SEGMENTS; j++) {
     bool on = j < lit;
-    uint32_t color = j < 2 ? (on ? YELLOW_ON : YELLOW_GHOST)
+    uint32_t color = on && waterHot ? RED_ON
+                     : j < 2 ? (on ? YELLOW_ON : YELLOW_GHOST)
                      : j >= WATER_SEGMENTS - 2 ? (on ? RED_ON : RED_GHOST)
                                                : (on ? VFD : VFD_GHOST);
     setSegment(firstWater + j, color);
   }
+  setTextColor(waterIcon, waterHot ? RED_ON : VFD);
 
   // Trajet : distance parcourue depuis le debut de la partie
   if (lastMs != 0 && nowMs - lastMs < 1000) tripKm += d.speedKmh * (nowMs - lastMs) / 3600000.0f;

@@ -27,10 +27,11 @@ extern const Layout CORVETTE_C4;        // c4.cpp
 extern const Layout FIAT_500;           // fiat500.cpp
 extern const Layout PAGANI;             // pagani.cpp
 extern const Layout CLIO;               // clio.cpp
+extern const Layout DELTA;              // delta.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
-inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO};
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO, &DELTA};
 inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
 
 namespace Ui {
@@ -86,13 +87,14 @@ void pointNeedle(Needle& needle, int angle);
 
 // Graduations, chiffres (en milliers) et zone rouge d'un compte-tours selon maxRpm.
 // labelEvery : un chiffre toutes les n grandes graduations (petits cadrans).
+// minTop : fin d'echelle minimale, en milliers de tr/min ; labelFactor : 10 pour des chiffres en centaines.
 // Renvoie la fin de l'echelle en tr/min
 struct TachLabels {
   char text[12][4];
   const char* list[13];
 };
 int configureTach(lv_obj_t* dial, lv_scale_section_t* redZone, float maxRpm, TachLabels& labels, bool labelZero,
-                  int labelEvery = 1);
+                  int labelEvery = 1, int minTop = 8, int labelFactor = 1);
 
 // Texte du rapport : R, N, 1, 2...
 void gearText(int gear, char* text, size_t size);
