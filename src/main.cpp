@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <Preferences.h>
 #include "wifi-ota.h"
 #include "display.h"
 #include "outgauge.h"
@@ -11,6 +12,9 @@ static const uint32_t IP_MS = 3000;       // duree d'affichage de l'adresse IP a
 static const uint32_t DATA_TIMEOUT_MS = 3000;   // sans donnees du jeu depuis ce delai : ecran d'attente
 static const uint32_t WAIT_REFRESH_MS = 1000;   // mise a jour de l'ecran d'attente
 static const uint32_t PREVIEW_MS = 5000;  // tableau choisi sur le web hors partie : apercu puis attente
+static const uint8_t DEFAULT_BRIGHTNESS = 40;  // 0-255, avant tout reglage depuis la page web
+static const char* PREFS_NAMESPACE = "display";
+static const char* PREFS_BRIGHTNESS = "brightness";
 
 // RAM utilisable par le WiFi et LVGL. ESP.getFreeHeap() compte en plus des dizaines de Ko d'IRAM
 // inutilisables pour des donnees ordinaires, et laisse croire qu'il reste de la place
@@ -31,6 +35,24 @@ static uint32_t refreshPeriodUs = 0;
 static uint32_t lastFlipUs = 0;
 
 static bool messageShown = false;  // un message recouvre le tableau de bord
+static uint8_t currentBrightness = DEFAULT_BRIGHTNESS;
+
+uint8_t brightness() { return currentBrightness; }
+
+// La bibliotheque reecrit aussitot les bits OE des tampons DMA : rien a redessiner
+void setBrightness(uint8_t value, bool save) {
+  if (value < 1) value = 1;  // 0 eteindrait les dalles
+  if (value != currentBrightness) {
+    currentBrightness = value;
+    display->setBrightness8(value);
+  }
+  if (!save) return;
+  // La flash s'use a l'ecriture : seulement si la valeur enregistree change
+  Preferences prefs;
+  prefs.begin(PREFS_NAMESPACE, false);
+  if (prefs.getUChar(PREFS_BRIGHTNESS, DEFAULT_BRIGHTNESS) != value) prefs.putUChar(PREFS_BRIGHTNESS, value);
+  prefs.end();
+}
 
 static void printCentered(const char* text, int y) {
   int16_t x1, y1;
@@ -72,7 +94,13 @@ void setup() {
     while (true) delay(1000);
   }
   logMemory("ecran");
-  display->setBrightness8(40);  // 0-255, fixe (pas de capteur de luminosite)
+  // Pas de capteur de luminosite : reglage manuel sur la page web, garde en flash
+  Preferences prefs;
+  prefs.begin(PREFS_NAMESPACE, true);
+  currentBrightness = prefs.getUChar(PREFS_BRIGHTNESS, DEFAULT_BRIGHTNESS);
+  prefs.end();
+  if (currentBrightness < 1) currentBrightness = DEFAULT_BRIGHTNESS;
+  display->setBrightness8(currentBrightness);
   display->clearScreen();
   display->flipDMABuffer();
   display->clearScreen();

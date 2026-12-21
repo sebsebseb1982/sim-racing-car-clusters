@@ -2,6 +2,7 @@
 #include <WebServer.h>
 #include <uri/UriBraces.h>
 #include "dashboard.h"
+#include "display.h"
 #include "web-previews.h"
 #include "web.h"
 
@@ -17,11 +18,11 @@ static const WebPreviews::Image* findPreview(const char* id) {
   return nullptr;
 }
 
-// Une seule page : une vignette par tableau de bord, le courant en surbrillance.
+// Une seule page : le reglage de luminosite, puis une vignette par tableau de bord, le courant en surbrillance.
 // Les apercus 128x64 sont agrandis pixel par pixel, une grille en degrade dessine les LED par-dessus
 static void handleRoot() {
   String page;
-  page.reserve(3000);
+  page.reserve(4500);
   page += F("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>Tableau de bord</title><style>"
@@ -36,7 +37,23 @@ static void handleRoot() {
             ".led img{display:block;width:100%;height:100%;image-rendering:pixelated}"
             ".led:after{content:\"\";position:absolute;inset:0;background:radial-gradient(circle,transparent 40%,#040404 75%);"
             "background-size:calc(100%/128) calc(100%/64)}"
-            "</style></head><body><h1>Tableau de bord affich&eacute;</h1><form method=\"post\" action=\"/dashboard\">");
+            ".brt{display:flex;align-items:center;gap:1em;margin-bottom:2em}"
+            ".brt input{flex:1;accent-color:#ff6a00}"
+            ".brt output{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}"
+            "</style></head><body><h1>Luminosit&eacute;</h1><div class=\"brt\">"
+            "<input type=\"range\" id=\"brt\" min=\"1\" max=\"255\" aria-label=\"Luminosit&eacute;\" value=\"");
+  page += (int)brightness();
+  page += F("\"><output id=\"brtv\"></output></div>"
+            // Appliquee pendant le glissement (une requete a la fois, la derniere valeur gagne),
+            // enregistree en flash au relachement seulement
+            "<script>{const r=document.getElementById('brt'),o=document.getElementById('brtv');"
+            "let busy=false,next=null;"
+            "const show=()=>o.value=Math.round(r.value/2.55)+' %';"
+            "const send=(v,save)=>{if(busy&&!save){next=v;return}if(save)next=null;busy=true;"
+            "fetch('/brightness',{method:'POST',body:new URLSearchParams({value:v,save:save?1:0})})"
+            ".catch(()=>{}).finally(()=>{busy=false;if(next!==null){const n=next;next=null;send(n,false)}})};"
+            "show();r.oninput=()=>{show();send(r.value,false)};r.onchange=()=>send(r.value,true)}</script>"
+            "<h1>Tableau de bord affich&eacute;</h1><form method=\"post\" action=\"/dashboard\">");
   for (int i = 0; i < Dashboard::count(); i++) {
     page += "<button name=\"id\" value=\"";
     page += Dashboard::id(i);
@@ -86,8 +103,20 @@ static void handleSelect() {
   server.send(303);
 }
 
+// value : 1-255 ; save=1 l'enregistre en flash (au relachement du curseur)
+static void handleBrightness() {
+  long value = server.arg("value").toInt();
+  if (value < 1 || value > 255) {
+    server.send(400, "text/plain", "value : 1-255");
+    return;
+  }
+  setBrightness((uint8_t)value, server.arg("save") == "1");
+  server.send(204);
+}
+
 void begin() {
   server.on("/", HTTP_GET, handleRoot);
+  server.on("/brightness", HTTP_POST, handleBrightness);
   server.on("/dashboard", HTTP_POST, handleSelect);
   server.on(UriBraces("/preview/{}"), HTTP_GET, handlePreview);
   server.onNotFound([]() { server.send(404, "text/plain", "Introuvable"); });

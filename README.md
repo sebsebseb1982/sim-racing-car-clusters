@@ -1,6 +1,6 @@
 # Sim racing car clusters
 
-Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit le cadran depuis une page web.
+Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit le cadran et la luminosité depuis une page web.
 
 ![Tableau 911](docs/911.png)
 
@@ -106,7 +106,7 @@ flowchart LR
 
 1. **Télémétrie.** BeamNG.drive envoie en continu des paquets UDP au format *OutGauge* : vitesse, régime, rapport, turbo, températures, essence, pédales et voyants. [outgauge-decode.cpp](src/outgauge-decode.cpp) vérifie le paquet, le convertit (m/s en km/h, numérotation des rapports…) et borne les valeurs aberrantes. [outgauge.cpp](src/outgauge.cpp) lit tous les paquets en attente et ne garde que le plus récent.
 2. **Dessin.** Chaque cadran est construit avec [LVGL](https://lvgl.io) : échelles, aiguilles, textes, disques. À chaque paquet, le cadran met à jour ses objets, et LVGL ne redessine que les zones qui ont changé. Ces zones sont recopiées pixel par pixel sur les dalles. Les chiffres utilisent les polices d'Adafruit GFX (un bit par pixel), plus nettes sur des LED que les polices lissées de LVGL.
-3. **Choix du cadran.** La page web de la carte affiche une vignette par cadran : son aperçu 128×64 (le même que dans ce README), agrandi avec une grille de LED en CSS. Le choix est enregistré en mémoire flash (NVS) et retrouvé au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
+3. **Choix du cadran.** La page web de la carte affiche une vignette par cadran : son aperçu 128×64 (le même que dans ce README), agrandi avec une grille de LED en CSS. Au-dessus, un curseur règle la luminosité des dalles. Le choix et la luminosité sont enregistrés en mémoire flash (NVS) et retrouvés au redémarrage. Un seul cadran existe en mémoire à la fois : en changer détruit les objets de l'ancien.
 4. **Hors partie.** Au démarrage, la carte affiche son adresse IP. Quand le jeu n'envoie plus rien depuis 3 secondes, un écran d'attente rappelle l'adresse et le port à saisir dans le jeu. Un cadran choisi sur la page web hors partie s'affiche 5 secondes avec des valeurs moteur arrêté, pour avoir un aperçu.
 
 ### Contraintes de mémoire
@@ -123,7 +123,7 @@ L'ESP32 utilisé n'a pas de PSRAM, et il ne reste qu'environ 60 Ko de RAM une fo
 - deux dalles LED RGB HUB75 64×64 (puce FM6126A), chaînées côte à côte : 128×64 pixels ;
 - une alimentation 5 V dimensionnée pour les dalles.
 
-Le câblage est celui par défaut de la bibliothèque [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA), avec la ligne d'adresse **E sur le GPIO 32** (obligatoire pour les dalles 64 lignes). La luminosité est fixe (40/255), réglable dans [src/main.cpp](src/main.cpp).
+Le câblage est celui par défaut de la bibliothèque [ESP32-HUB75-MatrixPanel-DMA](https://github.com/mrcodetastic/ESP32-HUB75-MatrixPanel-DMA), avec la ligne d'adresse **E sur le GPIO 32** (obligatoire pour les dalles 64 lignes). La luminosité se règle avec le curseur de la page web : elle change pendant le glissement et est enregistrée en mémoire flash (NVS) au relâchement. Valeur par défaut : 40/255, dans [src/main.cpp](src/main.cpp).
 
 ## Installation
 
@@ -180,7 +180,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
 | [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`) et les outils communs (`ui`) |
-| [src/web.cpp](src/web.cpp) | Page web de choix du cadran (port 80) |
+| [src/web.cpp](src/web.cpp) | Page web de choix du cadran et de la luminosité (port 80) |
 | [src/web-previews.h](src/web-previews.h) | Aperçus des cadrans pour la page web (généré par `tools/preview/generate.py`) |
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
