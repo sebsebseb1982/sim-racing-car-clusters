@@ -204,6 +204,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Digifiz
 
-const Layout DIGIFIZ = {"digifiz", {"Digifiz (80s)", "Digifiz (années 80)"}, Digifiz::build, Digifiz::render, Digifiz::reset};
+const Layout DIGIFIZ = {"digifiz", {"Volkswagen Golf MK2 (Digifiz)", "Volkswagen Golf MK2 (Digifiz)"}, Digifiz::build, Digifiz::render, Digifiz::reset};
 
 }  // namespace Dashboard

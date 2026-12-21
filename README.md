@@ -18,9 +18,9 @@ Un compte-tours à aiguille sur la dalle de gauche, avec le rapport engagé en g
 - la vitesse en gros chiffres et la pression du turbo (si le véhicule en a un) ;
 - trois petites jauges : essence, eau, huile. Elles passent au rouge en réserve ou en surchauffe.
 
-### 911
+### Porsche 911 996
 
-![911](docs/911.png)
+![Porsche 911 996](docs/911.png)
 
 Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent, le grand au centre et devant, avec des aiguilles orange.
 
@@ -28,23 +28,23 @@ Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent,
 - **au centre**, le compte-tours, avec le rapport engagé dans sa fenêtre LCD. Le rapport clignote en rouge quand il faut monter un rapport ;
 - **à droite**, la température d'eau (en haut) et l'essence (à droite), puis l'heure dans le LCD, mise à l'heure par Internet (NTP, voir [Heure](#heure)).
 
-### 911 vitesse au centre
+### Porsche 911 996 (vitesse au centre)
 
-![911 vitesse au centre](docs/911-speed.png)
+![Porsche 911 996 (vitesse au centre)](docs/911-speed.png)
 
 Le même tableau avec les deux grands cadrans échangés : la vitesse au centre, le régime à gauche.
 
-### BMW M3
+### BMW M3 E46
 
-![BMW M3](docs/bmw.png)
+![BMW M3 E46](docs/bmw.png)
 
 Inspiré du combiné de la M3 E46 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
 
 Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
 
-### Digifiz (années 80)
+### Volkswagen Golf MK2 (Digifiz)
 
-![Digifiz](docs/digifiz.png)
+![Volkswagen Golf MK2 (Digifiz)](docs/digifiz.png)
 
 Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert où les segments éteints restent visibles en fantôme.
 
@@ -53,9 +53,9 @@ Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert o
 - à droite, la température d'eau en barregraphe vertical (jaune à froid, rouge en surchauffe) ;
 - en bas, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
 
-### Corvette C4
+### Chevrolet Corvette C4
 
-![Corvette C4](docs/c4.png)
+![Chevrolet Corvette C4](docs/c4.png)
 
 Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregraphes faits de fines barres horizontales qui montent en penchant vers la droite, et des chiffres orange dont les segments éteints restent visibles en fantôme.
 
@@ -63,9 +63,9 @@ Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregr
 - **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
 - **à droite**, le compte-tours en barregraphe avec sa zone rouge, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
 
-### Fiat 500
+### Fiat 500 (Veglia)
 
-![Fiat 500](docs/fiat500.png)
+![Fiat 500 (Veglia)](docs/fiat500.png)
 
 Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les voitures anciennes : un seul compteur rond au centre, sans compte-tours, rapport ni jauges.
 
