@@ -6,7 +6,7 @@ Combinés d'instruments de voiture pour simulateur de course, affichés sur deux
 
 ## Les cadrans
 
-Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)). Elles sont en anglais et en unités métriques, les réglages par défaut. En français, seuls les libellés des jauges changent (ESS, EAU, HUI au lieu de FUEL, H2O, OIL). En unités impériales, les échelles des compteurs sont graduées en mph et les vitesses, distances, températures et pression du turbo sont converties (voir [Unités](#unités)). Les données sont les mêmes pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
+Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)). Elles sont en anglais et en unités métriques, les réglages par défaut. En français, seuls les libellés des jauges changent (ESS, EAU, HUI au lieu de FUEL, H2O ou TEMP, OIL). En unités impériales, les échelles des compteurs sont graduées en mph et les vitesses, distances, températures et pression du turbo sont converties (voir [Unités](#unités)). Les données sont les mêmes pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
 
 ### Sport
 
@@ -131,6 +131,19 @@ Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent,
 - **à droite**, l'essence, plein (F) en haut et vide (E) à droite ; la pompe passe à l'orange en réserve. Dessous, le LCD vert montre le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport) et la distance parcourue depuis le début de la partie ;
 - **en haut**, les voyants : clignotant gauche, frein à main, ABS et batterie d'un côté, huile, TC, feux de route et clignotant droit de l'autre.
 
+### Chrysler AstraDome
+
+![Chrysler AstraDome](docs/astradome.png)
+
+Inspiré de l'AstraDome, le combiné en forme de bulle des Chrysler de 1960 à 1962, vu de nuit : son éclairage électroluminescent turquoise sur fond noir, avec de petits index rose orangé.
+
+- **en haut**, le compteur de vitesse en grand arc, jusqu'à 200 km/h. En mph, il a l'échelle de la voiture : de 0 à 120, un chiffre tous les 10. Au-delà, l'index reste en butée. Sous le sommet de l'arc, entre les clignotants, le totaliseur montre la distance parcourue depuis le début de la partie ;
+- **à gauche**, l'ampèremètre (AMP) et l'essence. Le jeu ne transmet pas le courant : l'index de l'ampèremètre suit le voyant de batterie, un peu vers le + en temps normal, du côté − quand le voyant est allumé ;
+- **à droite**, l'huile et l'eau. Le jeu ne transmet pas la pression d'huile : la jauge montre sa température ;
+- le nom d'une jauge passe au rouge en cas d'alerte : batterie, réserve d'essence, surchauffe ;
+- **au centre**, le rapport engagé : rouge en marche arrière, il clignote en rouge quand il faut monter un rapport (pas de compte-tours pour le voir, comme sur la voiture) ;
+- **dans les coins du bas**, les voyants : frein à main, batterie et huile à gauche, feux de route, ABS et TC à droite.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -165,7 +178,7 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 160 au lieu de 260 pour l'IS 300, 140 au lieu de 220 pour la BMW E36) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 120 au lieu de 200 pour l'AstraDome, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 160 au lieu de 260 pour l'IS 300, 140 au lieu de 220 pour la BMW E36) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
 | Pression du turbo (Sport, Delta, IS 300) | bar | psi (fin d'échelle de la Delta et de l'IS 300 : 18 au lieu de 1,2) |
@@ -253,7 +266,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`, `is300`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`, `is300`, `astradome`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

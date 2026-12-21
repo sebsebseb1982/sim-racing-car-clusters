@@ -67,7 +67,24 @@ static const GFXglyph ICON_GLYPHS[] = {{0, 8, 7, 8, 0, -7},  {7, 8, 7, 8, 0, -7}
                                        {42, 8, 7, 8, 0, -7}, {49, 8, 7, 8, 0, -7}};
 static const GFXfont ICONS = {(uint8_t*)ICON_BITS, (GFXglyph*)ICON_GLYPHS, 'a', 'h', 7};
 
+// Chiffres 3x7, un octet par ligne
+static const uint8_t TALL_BITS[] = {
+  0xE0, 0xA0, 0xA0, 0xA0, 0xA0, 0xA0, 0xE0,   // 0
+  0x40, 0xC0, 0x40, 0x40, 0x40, 0x40, 0xE0,   // 1
+  0xE0, 0x20, 0x20, 0xE0, 0x80, 0x80, 0xE0,   // 2
+  0xE0, 0x20, 0x20, 0x60, 0x20, 0x20, 0xE0,   // 3
+  0xA0, 0xA0, 0xA0, 0xE0, 0x20, 0x20, 0x20,   // 4
+  0xE0, 0x80, 0x80, 0xE0, 0x20, 0x20, 0xE0,   // 5
+  0xE0, 0x80, 0x80, 0xE0, 0xA0, 0xA0, 0xE0,   // 6
+  0xE0, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40,   // 7
+  0xE0, 0xA0, 0xA0, 0xE0, 0xA0, 0xA0, 0xE0,   // 8
+  0xE0, 0xA0, 0xA0, 0xE0, 0x20, 0x20, 0xE0};  // 9
+static const GFXglyph TALL_GLYPHS[] = {{0, 8, 7, 4, 0, -7}, {7, 8, 7, 4, 0, -7}, {14, 8, 7, 4, 0, -7}, {21, 8, 7, 4, 0, -7}, {28, 8, 7, 4, 0, -7},
+                                       {35, 8, 7, 4, 0, -7}, {42, 8, 7, 4, 0, -7}, {49, 8, 7, 4, 0, -7}, {56, 8, 7, 4, 0, -7}, {63, 8, 7, 4, 0, -7}};
+static const GFXfont TALL = {(uint8_t*)TALL_BITS, (GFXglyph*)TALL_GLYPHS, '0', '9', 7};
+
 const lv_font_t fontTiny = makeFont(TomThumb, 5);
+const lv_font_t fontTall = makeFont(TALL, 7);
 const lv_font_t fontIcons = makeFont(ICONS, 7);
 const lv_font_t fontSpeed = makeFont(FreeSansBold18pt7b, 25);
 const lv_font_t fontGear = makeFont(FreeSansBold12pt7b, 17);

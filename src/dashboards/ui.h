@@ -29,17 +29,19 @@ extern const Layout PAGANI;             // pagani.cpp
 extern const Layout CLIO;               // clio.cpp
 extern const Layout DELTA;              // delta.cpp
 extern const Layout IS300;              // is300.cpp
+extern const Layout ASTRADOME;          // astradome.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)
-inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO, &DELTA, &IS300};
+inline const Layout* const LAYOUTS[] = {&SPORT, &PORSCHE_911, &PORSCHE_911_SPEED, &BMW, &BMW_E36, &DIGIFIZ, &CORVETTE_C4, &FIAT_500, &PAGANI, &CLIO, &DELTA, &IS300, &ASTRADOME};
 inline constexpr int LAYOUT_COUNT = sizeof(LAYOUTS) / sizeof(LAYOUTS[0]);
 
 namespace Ui {
 
 // Polices Adafruit GFX (un bit par pixel, nettes sur des LED) ; icones : a et b clignotants,
-// c frein a main, d feux de route, e thermometre, f pompe a essence, g batterie, h burette d'huile
-extern const lv_font_t fontTiny, fontIcons, fontSpeed, fontGear, fontGearSmall;
+// c frein a main, d feux de route, e thermometre, f pompe a essence, g batterie, h burette d'huile.
+// fontTall : chiffres seulement, hauts et etroits (3x7)
+extern const lv_font_t fontTiny, fontTall, fontIcons, fontSpeed, fontGear, fontGearSmall;
 
 static const uint32_t WHITE = 0xFFFFFF;
 static const uint32_t GREY = 0x808080;
