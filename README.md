@@ -42,6 +42,18 @@ Inspiré du combiné de la M3 E46 : deux grands cadrans gris cerclés de chrome,
 
 Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
 
+### BMW E36
+
+![BMW E36](docs/e36.png)
+
+Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à aiguilles à la place du compte-tours : deux grands cadrans noirs, deux petits plus bas dans les coins, graduations, chiffres et aiguilles blancs.
+
+- **à gauche**, le compteur de vitesse, jusqu'à 220 km/h (chiffres 20, 60, 100… : un sur deux, faute de place). Dans son bas, le LCD du totaliseur montre la distance parcourue depuis le début de la partie ;
+- **à droite**, l'horloge, mise à l'heure par Internet (NTP, voir [Heure](#heure)). Ses aiguilles restent cachées tant que l'heure n'a pas été reçue ;
+- **entre les deux**, le petit carré de l'indicateur de boîte automatique montre le rapport engagé : rouge en marche arrière, il clignote quand il faut monter un rapport (pas de compte-tours pour le voir) ;
+- **dans les coins**, l'essence (réserve en rouge) et la température d'eau (repères bleu à froid, rouge à chaud) ;
+- **en bas**, la bande des voyants en trois fenêtres : feux de route et frein à main, ABS et TC, batterie et huile. Les clignotants sont de part et d'autre des grands cadrans.
+
 ### Volkswagen Golf MK2 (Digifiz)
 
 ![Volkswagen Golf MK2 (Digifiz)](docs/digifiz.png)
@@ -130,7 +142,7 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4 et la Clio) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4 et la Clio, 140 au lieu de 220 pour la BMW E36) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
 | Pression du turbo (Sport) | bar | psi |
@@ -139,7 +151,7 @@ Les jauges sans chiffres (eau, huile) et les seuils d'alerte ne changent pas. Su
 
 ### Heure
 
-Les cadrans 911, Digifiz et Pagani affichent l'heure, reçue d'un serveur NTP une fois le WiFi connecté. La page web permet de choisir ([src/clock.cpp](src/clock.cpp)) :
+Les cadrans 911, BMW E36 (horloge à aiguilles), Digifiz et Pagani affichent l'heure, reçue d'un serveur NTP une fois le WiFi connecté. La page web permet de choisir ([src/clock.cpp](src/clock.cpp)) :
 
 - le **serveur NTP** : `fr.pool.ntp.org` par défaut ;
 - le **fuseau horaire**, en décalage par rapport à UTC (heure d'hiver) : UTC+01:00 par défaut ;
@@ -218,7 +230,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

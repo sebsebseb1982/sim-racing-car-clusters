@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// Heure des tableaux de bord (911, Digifiz, Pagani) : serveur NTP, decalage par rapport a UTC et regle
+// Heure des tableaux de bord (911, BMW E36, Digifiz, Pagani) : serveur NTP, decalage par rapport a UTC et regle
 // de changement d'heure, choisis sur la page web et gardes en memoire flash (NVS).
 // Par defaut : fr.pool.ntp.org, UTC+1 et heure d'ete europeenne (heure de Paris)
 namespace Clock {
