@@ -2,13 +2,13 @@
 #include <stdio.h>
 #include "ui.h"
 
-// Tableau inspire du combine a cristaux liquides de la Corvette C4 (1984) : deux barregraphes faits de
-// fines barres horizontales qui montent en penchant vers la droite, chiffres orange 7 segments dont les
+// Tableau inspire du combine a cristaux liquides de la Corvette C4 (1984) : la vitesse en fines barres
+// horizontales qui montent en penchant vers la droite, le regime en arche de tranches verticales, chiffres orange 7 segments dont les
 // segments eteints restent visibles en fantome.
 //   a gauche : vitesse en barregraphe (0 a 240 km/h, ou 0 a 160 mph) et en chiffres
 //   au centre : eau et huile dans deux fenetres cerclees d'orange, essence en barres entre les deux,
 //               rapport, distance parcourue, clignotants, feux de route et voyants
-//   a droite : compte-tours en barregraphe, regime en centaines de tr/min, fleche de passage de rapport
+//   a droite : compte-tours en arche (vert, orange puis rouge), regime en centaines de tr/min, fleche de passage de rapport
 // Les barres et les chiffres sont des Ui::Segments (un seul objet LVGL pour tous).
 namespace Dashboard {
 namespace C4 {
@@ -17,7 +17,9 @@ using namespace Ui;
 static const uint32_t ORANGE = 0xFF9800, ORANGE_GHOST = 0x2C1A00;
 static const uint32_t FRAME = 0xC86400;                          // contour des fenetres
 static const uint32_t BAR = 0xB0FF20, BAR_GHOST = 0x10340A;      // vert-jaune des barregraphes
+static const uint32_t BAR_DARK = 0x609810;                       // une tranche du compte-tours sur deux
 static const uint32_t RED_ON = 0xFF2020, RED_GHOST = 0x300000;
+static const uint32_t AMBER_ON = 0xFF9000, AMBER_GHOST = 0x2C1800;
 static const uint32_t ARROW_ON = 0xFFD000, ARROW_GHOST = 0x282000;
 
 static const float WATER_HOT = 110;
@@ -25,18 +27,18 @@ static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
 static int speedTop;  // km/h ou mph, selon les unites
 
-// ---- Barregraphes ----
+// ---- Barregraphe de la vitesse ----
 
 // 30 barres d'un pixel, un pixel d'ecart : presque verticales en bas, elles partent vers la droite en
 // montant et s'allongent
 static const int ROWS = 30;
-static const int LEAN = 17;  // decalage de la barre du haut par rapport a celle du bas
+static const int LEAN = 19;  // decalage de la barre du haut par rapport a celle du bas
 static int rowY(int r) { return 61 - 2 * r; }
 static int rowLeft(int base, int r) {
   float t = (float)r / (ROWS - 1);
   return base + (int)lroundf(LEAN * t * t);
 }
-static int rowWidth(int r) { return 4 + (int)lroundf(6.0f * r / (ROWS - 1)); }
+static int rowWidth(int r) { return 6 + (int)lroundf(3.0f * r / (ROWS - 1)); }
 
 static const int MAX_LABELS = 11;
 static const int LABEL_W = 16;  // "240-"
@@ -56,8 +58,8 @@ static void buildBand(Band& band, int base) {
   }
 }
 
-// Chiffres a gauche des barres, suivis d'un tiret : un tous les step, de 0 a top ; affiches divises par divisor
-static void labelBand(Band& band, int top, int step, int divisor) {
+// Chiffres a gauche des barres, suivis d'un tiret : un tous les step, de 0 a top
+static void labelBand(Band& band, int top, int step) {
   for (int k = 0; k < MAX_LABELS; k++) {
     int value = k * step;
     if (value > top) {
@@ -66,17 +68,76 @@ static void labelBand(Band& band, int top, int step, int divisor) {
     }
     int r = (int)lroundf((float)value * ROWS / top);
     if (r > ROWS - 1) r = ROWS - 1;
-    lv_label_set_text_fmt(band.labels[k], "%d-", value / divisor);
+    lv_label_set_text_fmt(band.labels[k], "%d-", value);
     lv_obj_set_pos(band.labels[k], rowLeft(band.base, r) - LABEL_W, rowY(r) - 2);
   }
 }
 
-// Une barre par tranche de top / ROWS ; rouges a partir de redFrom
-static void showBand(const Band& band, float value, float top, float redFrom) {
-  for (int r = 0; r < ROWS; r++) {
-    bool on = value > r * top / ROWS;
-    bool red = (r + 1) * top / ROWS > redFrom;
-    Segments::set(band.first + r, red ? (on ? RED_ON : RED_GHOST) : (on ? BAR : BAR_GHOST));
+// Une barre par tranche de top / ROWS
+static void showBand(const Band& band, float value, float top) {
+  for (int r = 0; r < ROWS; r++) Segments::set(band.first + r, value > r * top / ROWS ? BAR : BAR_GHOST);
+}
+
+// ---- Arche du compte-tours ----
+
+// Tranches verticales d'un pixel, le regime croissant de gauche a droite. Les deux bords de l'arche montent
+// vite, culminent aux trois quarts de l'echelle puis redescendent ; une tranche sur deux est un peu plus
+// sombre, a la place des fins traits noirs de la voiture
+static const int COLUMNS = 32;
+static const int ARCH_X = 96, ARCH_TOP = 9, ARCH_BOTTOM = 62;
+
+// Ordonnee du bord exterieur (haut) et interieur (bas) de l'arche, t de 0 a 1 le long de l'echelle
+static int archOuter(float t) {
+  float y = t < 0.79f ? powf((0.79f - t) / 0.79f, 2.3f) : 0.13f * powf((t - 0.79f) / 0.21f, 1.6f);
+  return ARCH_TOP + (int)lroundf((ARCH_BOTTOM - ARCH_TOP) * y);
+}
+static int archInner(float t) {
+  float y = t < 0.23f ? 1 : t < 0.77f ? 0.2f + 0.8f * powf((0.77f - t) / 0.54f, 2) : 0.2f + 0.12f * powf((t - 0.77f) / 0.23f, 1.5f);
+  return ARCH_TOP + (int)lroundf((ARCH_BOTTOM - ARCH_TOP) * y);
+}
+
+struct Arch {
+  int first;  // premier segment
+  lv_obj_t* labels[MAX_LABELS];
+};
+
+static void buildArch(Arch& arch) {
+  arch.first = Segments::count();
+  for (int i = 0; i < COLUMNS; i++) {
+    float t = (float)i / (COLUMNS - 1);
+    int y = archOuter(t);
+    Segments::add(ARCH_X + i, y, 1, archInner(t) - y + 1, BAR_GHOST);
+  }
+  for (int k = 0; k < MAX_LABELS; k++) arch.labels[k] = makeText(0, 0, 8, fontTiny, ORANGE, LV_TEXT_ALIGN_RIGHT, "");
+}
+
+// Chiffres en centaines de tr/min, a l'exterieur de l'arche : a sa gauche dans la montee, au-dessus au sommet
+static void labelArch(Arch& arch, int top, int step) {
+  for (int k = 0; k < MAX_LABELS; k++) {
+    int value = k * step;
+    float t = (float)value / top;
+    if (t > 0.9f) {  // plus de place a droite
+      lv_label_set_text(arch.labels[k], "");
+      continue;
+    }
+    int x = ARCH_X + (int)lroundf(t * (COLUMNS - 1)), y = archOuter(t);
+    lv_label_set_text_fmt(arch.labels[k], "%d", value / 100);
+    // Dernier pixel du nombre : de plus en plus a gauche de la tranche en s'eloignant du sommet
+    int right = x + (t < 0.35f ? -3 : LV_MAX(4 - (int)lroundf(30 * (0.86f - t)), -5));
+    lv_obj_set_pos(arch.labels[k], LV_MIN(right, 127) - 7, y - (t > 0.5f ? 7 : 4));
+  }
+}
+
+// Une tranche par top / COLUMNS : vertes, orange juste avant la zone rouge, puis rouges
+static void showArch(const Arch& arch, float value, float top, float redFrom) {
+  const float amberFrom = redFrom - 0.12f * top;
+  for (int i = 0; i < COLUMNS; i++) {
+    bool on = value > i * top / COLUMNS;
+    float end = (i + 1) * top / COLUMNS;
+    uint32_t color = end > redFrom     ? (on ? RED_ON : RED_GHOST)
+                     : end > amberFrom ? (on ? AMBER_ON : AMBER_GHOST)
+                                       : (on ? (i % 2 ? BAR_DARK : BAR) : BAR_GHOST);
+    Segments::set(arch.first + i, color);
   }
 }
 
@@ -145,7 +206,8 @@ static void showWindow(const Window& win, float celsius, bool alert) {
 static const int FUEL_BARS = 8;
 static const int ARROW_ROWS = 6;  // 5 lignes de pointe et la tige
 
-static Band speedBand, tachBand;
+static Band speedBand;
+static Arch tachArch;
 static Window water, oil;
 static int speedDigits, rpmDigits, gearDigit, tripDigits, tripDot, fuelFirst, arrowFirst;
 static float maxRpm = DEFAULT_MAX_RPM;
@@ -161,7 +223,7 @@ static int tachTop() {
 
 static void rescale() {
   int top = tachTop();
-  labelBand(tachBand, top, top > 10000 ? 2000 : 1000, 100);
+  labelArch(tachArch, top, top > 10000 ? 3000 : top > 7000 ? 2000 : 1000);
 }
 
 static void build() {
@@ -170,12 +232,12 @@ static void build() {
   // Vitesse
   speedTop = Units::imperial() ? 160 : 240;
   buildBand(speedBand, 14);
-  labelBand(speedBand, speedTop, 40, 1);
+  labelBand(speedBand, speedTop, 40);
   speedDigits = addDigits(3, 24, 43, BIG_W, BIG_H, 2, 1);
   makeText(24, 59, 23, fontTiny, ORANGE, LV_TEXT_ALIGN_CENTER, Units::speedUnit(true));
 
   // Compte-tours
-  buildBand(tachBand, 101);
+  buildArch(tachArch);
   rpmDigits = addDigits(2, 111, 43, BIG_W, BIG_H, 2, 2);
   makeText(111, 59, 16, fontTiny, ORANGE, LV_TEXT_ALIGN_CENTER, "x100");
   arrowFirst = Segments::count();  // fleche de passage de rapport
@@ -220,7 +282,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   char text[8];
 
   float shownSpeed = Units::speed(d.speedKmh);
-  showBand(speedBand, shownSpeed, speedTop, INFINITY);
+  showBand(speedBand, shownSpeed, speedTop);
   int speed = (int)lroundf(shownSpeed);
   snprintf(text, sizeof(text), "%3d", speed > 999 ? 999 : speed);
   showDigits(speedDigits, text, ORANGE);
@@ -229,7 +291,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     maxRpm = d.rpm;
     rescale();
   }
-  showBand(tachBand, d.rpm, tachTop(), maxRpm * RED_ZONE);
+  showArch(tachArch, d.rpm, tachTop(), maxRpm * RED_ZONE);
   int hundreds = (int)lroundf(d.rpm / 100);
   snprintf(text, sizeof(text), "%2d", hundreds > 99 ? 99 : hundreds);
   showDigits(rpmDigits, text, ORANGE);

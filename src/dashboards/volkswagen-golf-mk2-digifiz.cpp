@@ -6,10 +6,12 @@
 
 // Tableau "Digifiz" inspire des combines numeriques VDO des annees 80 (Golf 2 GTI) : afficheur vert,
 // segments eteints encore visibles en fantome.
-//   en haut : compte-tours en barregraphe montant en courbe, chiffres dessous, zone rouge
-//   au centre : vitesse en gros chiffres 7 segments, rapport a gauche ; a droite, eau en barregraphe
-//   en bas : voyants, puis quatre petites fenetres : trajet, heure, huile, essence (R rouge en reserve)
-// Les ~80 segments sont dessines par Ui::Segments (un seul objet LVGL pour tous).
+//   compte-tours en barregraphe : une courbe qui part du bas a gauche, puis s'aplatit en haut ; chiffres
+//   dessous, zone rouge
+//   dans le coin au-dessus de la courbe, a la place du logo : le rapport
+//   sous la courbe : vitesse en gros chiffres 7 segments ; a droite, eau en barregraphe
+//   en bas : voyants sous un filet gris, puis quatre petites fenetres : trajet, heure, huile, essence (R rouge en reserve)
+// Les ~90 segments sont dessines par Ui::Segments (un seul objet LVGL pour tous).
 namespace Dashboard {
 namespace Digifiz {
 using namespace Ui;
@@ -17,30 +19,33 @@ using namespace Ui;
 static const uint32_t VFD = 0x40FF80;        // vert de l'afficheur
 static const uint32_t VFD_GHOST = 0x002810;  // segment eteint
 static const uint32_t RED_ON = 0xFF2020, RED_GHOST = 0x280000;
-static const uint32_t YELLOW_ON = 0xFFD000, YELLOW_GHOST = 0x282000;
+static const uint32_t YELLOW_ON = 0xFFD000;
 static const uint32_t BOX_BG = 0x001A0A;
+static const uint32_t VFD_DIM = 0x208040;    // marque VDO
+static const uint32_t RULE = 0x303030;       // filet gris au-dessus des voyants
 
 // ---- Chiffres 7 segments ----
 
-static const int DIGIT_W = 12, DIGIT_H = 22, STROKE = 2;
+static const int DIGIT_W = 12, DIGIT_H = 22, STROKE = 2;  // vitesse
+static const int GEAR_W = 9, GEAR_H = 16;                 // rapport
 
 static int addSegment(int x, int y, int w, int h, uint32_t color) { return Segments::add(x, y, w, h, color); }
 static void setSegment(int i, uint32_t color) { Segments::set(i, color); }
-static int addDigit(int x, int y) { return Segments::addDigit(x, y, DIGIT_W, DIGIT_H, STROKE, VFD_GHOST); }
 static void showDigit(int first, char c, uint32_t on) { Segments::showDigit(first, c, on, VFD_GHOST); }
 
 // ---- Geometrie ----
 
-// Compte-tours : barres de 2 px qui montent en courbe (rapide au debut, a plat a la fin) et s'allongent
+// Compte-tours : barres de 2 px qui montent en courbe depuis le bas des chiffres de la vitesse, a plat aux
+// trois quarts de l'echelle
 static const int BARS = 32;
 static int barX(int i) { return 2 + 3 * i; }
 static int barBottom(int i) {
-  float t = (float)i / (BARS - 1);
-  return 22 - (int)lroundf(15 * (1 - (1 - t) * (1 - t)));
+  float u = 1 - (float)i / (0.75f * (BARS - 1));
+  return 7 + (u > 0 ? (int)lroundf(39 * powf(u, 1.5f)) : 0);
 }
-static int barHeight(int i) { return 4 + (int)lroundf(3.0f * i / (BARS - 1)); }
+static const int BAR_H = 7;
 
-static const int WATER_SEGMENTS = 10;  // de bas en haut : 2 jaunes (froid), 6 verts, 2 rouges
+static const int WATER_SEGMENTS = 10;  // de bas en haut : 8 verts, 2 rouges ; le filet a leur droite a un bas jaune (froid)
 static const float WATER_MIN = 50, WATER_MAX = 130;
 static const float WATER_HOT = 110;
 static const float OIL_HOT = 130;
@@ -70,7 +75,7 @@ static void rescale() {
     }
     int i = value * BARS / topK - 1;
     lv_label_set_text_fmt(labels[k], "%d", value);
-    lv_obj_set_pos(labels[k], barX(i) - 1, barBottom(i) + 2);
+    lv_obj_set_pos(labels[k], barX(i) + 1, barBottom(i) + 2);
   }
 }
 
@@ -84,24 +89,31 @@ static void build() {
 
   firstBar = Segments::count();
   for (int i = 0; i < BARS; i++) {
-    int h = barHeight(i);
-    addSegment(barX(i), barBottom(i) - h + 1, 2, h, VFD_GHOST);
+    addSegment(barX(i), barBottom(i) - BAR_H + 1, 2, BAR_H, VFD_GHOST);
   }
   for (int k = 0; k < MAX_LABELS; k++) labels[k] = makeText(0, 0, 8, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "");
-  makeText(98, 2, 20, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "x1000");
+  makeText(18, 42, 20, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, "x1000");
+  makeText(105, 2, 12, fontTiny, VFD_DIM, LV_TEXT_ALIGN_LEFT, "VDO");
 
   firstGear = Segments::count();
-  for (int i = 0; i < GEAR_DIGITS; i++) addDigit(4 + i * 15, 27);
+  for (int i = 0; i < GEAR_DIGITS; i++) Segments::addDigit(i * 11, 1, GEAR_W, GEAR_H, STROKE, VFD_GHOST);
+  addSegment(45, 21, 48, 26, BOX_BG);  // fenetre de la vitesse, sous ses chiffres
   firstSpeed = Segments::count();
-  for (int i = 0; i < SPEED_DIGITS; i++) addDigit(46 + i * 16, 27);
-  makeText(93, 44, 16, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, Units::speedUnit(true));
+  for (int i = 0; i < SPEED_DIGITS; i++) {
+    Segments::addDigit(47 + i * 16, 23, DIGIT_W, DIGIT_H, STROKE, VFD_GHOST);
+  }
+  makeText(95, 41, 16, fontTiny, VFD, LV_TEXT_ALIGN_LEFT, Units::speedUnit(true));
+  addSegment(0, 48, 128, 1, RULE);
 
   firstWater = Segments::count();
   for (int j = 0; j < WATER_SEGMENTS; j++) {
-    uint32_t ghost = j < 2 ? YELLOW_GHOST : j >= WATER_SEGMENTS - 2 ? RED_GHOST : VFD_GHOST;
-    addSegment(120, 44 - 4 * j, 6, 3, ghost);
+    addSegment(119, 44 - 4 * j, 6, 3, j >= WATER_SEGMENTS - 2 ? RED_GHOST : VFD_GHOST);
   }
-  waterIcon = makeText(111, 40, 8, fontIcons, VFD, LV_TEXT_ALIGN_LEFT, "e");
+  // Filet fixe a droite des barres : froid, normal, chaud
+  addSegment(126, 39, 2, 8, YELLOW_ON);
+  addSegment(126, 16, 2, 22, VFD);
+  addSegment(126, 8, 2, 7, RED_ON);
+  waterIcon = makeText(113, 39, 8, fontIcons, VFD, LV_TEXT_ALIGN_LEFT, "e");
 
   signalLeft = makeText(0, 50, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
   fullBeam = makeText(10, 50, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
@@ -164,7 +176,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   for (int j = 0; j < WATER_SEGMENTS; j++) {
     bool on = j < lit;
     uint32_t color = on && waterHot ? RED_ON
-                     : j < 2 ? (on ? YELLOW_ON : YELLOW_GHOST)
                      : j >= WATER_SEGMENTS - 2 ? (on ? RED_ON : RED_GHOST)
                                                : (on ? VFD : VFD_GHOST);
     setSegment(firstWater + j, color);

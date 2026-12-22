@@ -3,7 +3,7 @@
 #include "ui.h"
 
 // Tableau "IS 300" inspire du combine "chronographe" de la Lexus IS 300 : une planche argent, des cadrans
-// anthracite, aiguilles rouges.
+// anthracite, aiguilles rouges (blanches dans les petits cadrans).
 //   centre : le grand compteur, devant les autres et coupe en bas comme sur la voiture. Son coeur est un
 //            disque argent avec trois petits cadrans : turbo en haut, huile a droite, eau en bas. Le jeu ne
 //            transmet ni la consommation ni la tension : le turbo et l'huile les remplacent
@@ -18,9 +18,10 @@ using namespace Ui;
 static const uint32_t PANEL = 0x383838;
 static const uint32_t SILVER = 0x909090;  // coeur du compteur
 static const uint32_t FACE = 0x080808;
+static const uint32_t SPEED_FACE = 0x282828;  // anneau du compteur, plus clair que les autres cadrans
 static const uint32_t BLACK = 0x000000;
-static const uint32_t RING = 0x505050;
-static const uint32_t NEEDLE = 0xFF1000;
+static const uint32_t RING = 0x606060;
+static const uint32_t NEEDLE = 0xFF1000, SMALL_NEEDLE = 0xFFFFFF;
 static const uint32_t LCD_BG = 0x182004;
 static const uint32_t LCD_TEXT = 0xB0E030;
 
@@ -74,7 +75,7 @@ static void makeTach() {
   tach = makeScale(TACH_CX - size / 2, SIDE_CY - size / 2, size, TACH_START, TACH_SWEEP, 17, 2, 3, 2, WHITE);
   lv_obj_set_style_pad_radial(tach, -11, LV_PART_INDICATOR);
   lv_scale_set_label_show(tach, true);
-  redZone = addSection(tach, RED, 0, true);
+  redZone = addSection(tach, RED, 2, true);  // bande rouge, comme sur la voiture
   configure();
   makeNeedle(rpmNeedle, TACH_CX, SIDE_CY, 19, 1, NEEDLE);
   makeCenteredDisc(TACH_CX, SIDE_CY, 5, BLACK, 1, RING);
@@ -115,19 +116,19 @@ static void makeCore() {
   boostMax = Units::imperial() ? 18 : 1.2f;
   makeSmallDial(cx, top);
   makeText(cx - 5, top + 2, 12, fontTiny, GREY, LV_TEXT_ALIGN_LEFT, Units::pressureUnit());
-  makeNeedle(boostNeedle, cx, top, 6, 1, NEEDLE);
+  makeNeedle(boostNeedle, cx, top, 6, 1, SMALL_NEEDLE);
 
   lv_obj_t* oil = makeSmallDial(right, cy);
   lv_scale_set_range(oil, (int)OIL_MIN, (int)OIL_MAX);
   lv_scale_set_section_range(oil, addSection(oil, RED, 0, true), (int)OIL_HOT, (int)OIL_MAX);
   oilIcon = makeText(right - 3, cy + 1, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "h");
-  makeNeedle(oilNeedle, right, cy, 6, 1, NEEDLE);
+  makeNeedle(oilNeedle, right, cy, 6, 1, SMALL_NEEDLE);
 
   lv_obj_t* water = makeSmallDial(cx, bottom);
   lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
   lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
   waterIcon = makeText(cx - 2, bottom + 1, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
-  makeNeedle(waterNeedle, cx, bottom, 6, 1, NEEDLE);
+  makeNeedle(waterNeedle, cx, bottom, 6, 1, SMALL_NEEDLE);
 }
 
 static void makeSpeedometer() {
@@ -136,7 +137,7 @@ static void makeSpeedometer() {
   static const char* LABELS_MPH[] = {"0", "20", "40", "60", "80", "100", "120", "140", "160", nullptr};
   bool mph = Units::imperial();
   speedMax = mph ? 160 : 260;
-  makeCenteredDisc(SPEED_CX, SPEED_CY, SPEED_SIZE, FACE, 1, RING);
+  makeCenteredDisc(SPEED_CX, SPEED_CY, SPEED_SIZE, SPEED_FACE, 1, RING);
   const int size = SPEED_SIZE - 2;
   // Une graduation tous les 10 km/h ou 10 mph
   lv_obj_t* s = makeScale(SPEED_CX - size / 2, SPEED_CY - size / 2, size, SPEED_START, SPEED_SWEEP, speedMax / 10 + 1,

@@ -15,11 +15,11 @@ namespace Dashboard {
 namespace Delta {
 using namespace Ui;
 
-static const uint32_t PANEL = 0x282828;
+static const uint32_t PANEL = 0x242C30;  // gris un peu bleu
 static const uint32_t FACE = 0x000000;
 static const uint32_t RING = 0x505050;
-static const uint32_t YELLOW = 0xE09000;  // graduations et chiffres
-static const uint32_t NEEDLE = 0xFFE000;  // plus clair que les chiffres, pour s'en detacher
+static const uint32_t YELLOW = 0xE0B000;  // graduations et chiffres
+static const uint32_t NEEDLE = 0xFFFF50;  // plus clair que les chiffres, pour s'en detacher
 static const uint32_t HUB = 0x303030;
 static const uint32_t DRUM = 0x202020, DRUM_TENTH = 0xA01818;
 

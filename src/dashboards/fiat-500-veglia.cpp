@@ -3,8 +3,9 @@
 #include "ui.h"
 
 // Tableau inspire du compteur Veglia de la Fiat 500 : volontairement simple, pour les voitures anciennes.
-// Un seul compteur rond au centre des deux dalles : anneau gris-bleu cercle de chrome avec les chiffres
+// Un seul compteur rond au centre des deux dalles : anneau bleu nuit cercle de chrome avec les chiffres
 // creme de 0 a 120 km/h (ou 0 a 80 mph), fond creme et graduations noires, aiguille et moyeu rouges, compteur
+// trois reperes rouges (I, II et III sur la voiture : la vitesse maximale de chaque rapport), compteur
 // kilometrique a tambours (distance parcourue depuis le debut de la partie, dixiemes sur fond rouge).
 // En bas de l'anneau, les quatre voyants de la 500 : feux, generateur (batterie), essence (reserve), huile.
 // Clignotants de chaque cote. Ni compte-tours, ni rapport, ni jauges.
@@ -12,9 +13,10 @@ namespace Dashboard {
 namespace Fiat500 {
 using namespace Ui;
 
-static const uint32_t RING = 0x303844;   // anneau gris-bleu
+static const uint32_t RING = 0x202C3C;   // anneau bleu nuit
 static const uint32_t CHROME = 0xA0A0A0;
 static const uint32_t CREAM = 0xE0D4A8;
+static const uint32_t DIGITS = 0xFFF8E0;   // chiffres de l'anneau, presque blancs
 static const uint32_t INK = 0x000000;    // graduations et texte sur le fond creme
 static const uint32_t NEEDLE = 0xFF3020;
 static const uint32_t ODO_BG = 0x000000, ODO_TENTH = 0xA01818;
@@ -22,9 +24,10 @@ static const uint32_t LAMP_OFF = 0x101418;
 
 static const int CX = 64, CY = 32;          // centre du compteur, a cheval sur les deux dalles
 static const int SIZE = 64, FACE = 36;      // diametres de l'anneau et du fond creme
-static const int START = 165, SWEEP = 240;  // 0 un peu sous 9 heures, 120 vers 4 h 30 ; voyants dans le bas
+static const int START = 159, SWEEP = 222;  // symetrique : 0 a 8 h 20, 120 a 3 h 40 ; voyants dans le bas
 static int speedMax;  // km/h ou mph, selon les unites
 static const int LAMP_RADIUS = 26, LAMP_SIZE = 4;
+static const int GEAR_MARK_RADIUS = 16;
 
 static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
@@ -55,13 +58,21 @@ static void build() {
   makeScale(CX - FACE / 2, CY - FACE / 2, FACE, START, SWEEP, mph ? 9 : 13, 2, 4, 2, INK);
 
   // Chiffres creme sur l'anneau : echelle sans graduations visibles
-  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, mph ? 5 : 7, 1, 0, 0, CREAM);
+  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, mph ? 5 : 7, 1, 0, 0, DIGITS);
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_INDICATOR);
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_ITEMS);
-  lv_obj_set_style_pad_radial(labels, -8, LV_PART_INDICATOR);  // centre des chiffres a 25 px du centre
+  lv_obj_set_style_pad_radial(labels, -7, LV_PART_INDICATOR);  // centre des chiffres a 26 px du centre
+  lv_obj_set_style_text_font(labels, &fontTall, LV_PART_INDICATOR);  // hauts et etroits, comme sur la voiture
   lv_scale_set_range(labels, 0, speedMax);
   lv_scale_set_text_src(labels, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(labels, true);
+
+  // Reperes de changement de rapport, au bord du fond creme
+  static const int GEAR_MARKS[] = {195, 220, 320};  // degres
+  for (int angle : GEAR_MARKS) {
+    makeDot(CX - 1 + (GEAR_MARK_RADIUS * lv_trigo_cos(angle) >> LV_TRIGO_SHIFT),
+            CY - 1 + (GEAR_MARK_RADIUS * lv_trigo_sin(angle) >> LV_TRIGO_SHIFT), 3, NEEDLE);
+  }
 
   // Compteur kilometrique : quatre tambours blancs et les dixiemes sur fond rouge
   makeBox(CX - 11, 20, 22, 7, ODO_BG);
@@ -71,10 +82,10 @@ static void build() {
   makeText(CX - 8, 40, 16, fontTiny, INK, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Voyants, de gauche a droite comme sur la 500 : feux, generateur, essence, huile
-  lampLights = makeLamp(135);
-  lampGenerator = makeLamp(115);
-  lampFuel = makeLamp(95);
-  lampOil = makeLamp(75);
+  lampLights = makeLamp(140);
+  lampGenerator = makeLamp(107);
+  lampFuel = makeLamp(73);
+  lampOil = makeLamp(40);
 
   makeNeedle(needle, CX, CY, FACE / 2, 2, NEEDLE);
   makeDot(CX - 3, CY - 3, 7, NEEDLE);  // moyeu

@@ -3,9 +3,9 @@
 #include "ui.h"
 
 // Tableau "Clio" inspire du combine de la Renault Clio 2 RS : deux cadrans noirs cercles d'un epais anneau
-// argent, aiguilles rouges, compte-tours a gauche (x1000, jusqu'a 8 000 tr/min) et compteur a droite.
-// Au centre, en haut, un panneau gris avec l'essence (aiguille a gauche, echelle a droite) et la
-// temperature d'eau (l'inverse), face a face ; dessous, dans un cadre argent, le pave noir des voyants,
+// argent, aiguilles rouges, compte-tours a gauche (en centaines, jusqu'a 8 000 tr/min) et compteur a droite.
+// Au centre, en haut, un panneau sombre avec l'essence (aiguille a gauche, echelle a droite) et la
+// temperature d'eau (l'inverse), face a face ; dessous, sur une plaque argent, le pave noir des voyants,
 // dont le STOP rouge des alertes graves. Le petit LCD du bas du compteur montre le rapport engage.
 namespace Dashboard {
 namespace Clio {
@@ -13,8 +13,8 @@ using namespace Ui;
 
 static const uint32_t FACE = 0x080808;
 static const uint32_t SILVER = 0x909090;
-static const uint32_t FRAME = 0x606060;  // cadre argent du pave de voyants, moins lumineux que les anneaux
-static const uint32_t PANEL = 0x282828;  // panneau gris de l'essence et de l'eau
+static const uint32_t PLATE = 0x505048;  // plaque argent autour du pave de voyants, moins lumineuse que les anneaux
+static const uint32_t PANEL = 0x181818;  // panneau sombre de l'essence et de l'eau
 static const uint32_t NEEDLE = 0xFF1800;
 static const uint32_t HUB = 0x000000;
 static const uint32_t HUB_RING = 0x404040;
@@ -26,7 +26,7 @@ static const int DIAL_SIZE = 50, DIAL_Y = 7, RING = 3;
 static const int TACH_X = 0, SPEEDO_X = 78;  // centres (25, 32) et (103, 32)
 static const int DIAL_START = 120, DIAL_SWEEP = 270;  // de 7 heures a 4 heures
 static const int GAUGE_RADIUS = 13, GAUGE_Y = 12;
-static const int FUEL_X = 46, WATER_X = 81;  // pivots des aiguilles
+static const int FUEL_X = 44, WATER_X = 83;  // pivots des aiguilles
 static const int FUEL_EMPTY = 45, FUEL_SWEEP = 105;   // echelle a droite : vide en bas, plein en haut
 static const int WATER_COLD = 135, WATER_SWEEP = 105;  // echelle a gauche : froid en bas, chaud en haut
 static const int LAMPS_X = 51, LAMPS_Y = 25, LAMPS_W = 26, LAMPS_H = 38;  // pave des voyants
@@ -62,12 +62,15 @@ static lv_obj_t* makeDial(int x, int ticks, int majorEvery, int labelPad) {
   return s;
 }
 
+// En centaines de tr/min comme sur la voiture, mais 20, 40, 60 et 80 seulement : tous se toucheraient
+static void configure() { tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, 2, 8, 10); }
+
 static void makeTach() {
   const int cx = TACH_X + DIAL_SIZE / 2, cy = DIAL_Y + DIAL_SIZE / 2;
   tach = makeDial(TACH_X, 17, 2, -12);
   redZone = addSection(tach, RED, 0, true);  // graduations et chiffres rouges, sans arc
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
-  makeText(cx - 10, cy + 8, 20, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x1000");
+  configure();
+  makeText(cx - 9, cy - 9, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x100");
   makeNeedle(rpmNeedle, cx, cy, 19, 2, NEEDLE);
   makeHub(cx, cy, 7);
 }
@@ -94,7 +97,7 @@ static void makeSpeedometer() {
   makeHub(cx, cy, 7);
 }
 
-// Essence et eau : deux quarts de cadran face a face sur le panneau gris
+// Essence et eau : deux quarts de cadran face a face sur le panneau sombre, leurs icones entre les deux
 static void makeGauges() {
   makeBox(36, 0, 56, 23, PANEL);
   const int size = 2 * GAUGE_RADIUS + 1;
@@ -104,13 +107,13 @@ static void makeGauges() {
                              5, 2, 4, 2, WHITE);
   lv_scale_set_range(fuel, 0, 100);
   lv_scale_set_section_range(fuel, addSection(fuel, RED, 0, true), 100 - (int)(FUEL_LOW * 100), 100);
-  makeText(FUEL_X + 3, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "f");
+  makeText(58, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "f");
 
   lv_obj_t* water = makeScale(WATER_X - GAUGE_RADIUS, GAUGE_Y - GAUGE_RADIUS, size, WATER_COLD, WATER_SWEEP, 5, 2, 4, 2,
                               WHITE);
   lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
   lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
-  waterIcon = makeText(WATER_X - 10, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "e");
+  waterIcon = makeText(65, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "e");
 
   makeNeedle(fuelNeedle, FUEL_X, GAUGE_Y, GAUGE_RADIUS - 2, 1, NEEDLE);
   makeNeedle(waterNeedle, WATER_X, GAUGE_Y, GAUGE_RADIUS - 2, 1, NEEDLE);
@@ -118,9 +121,8 @@ static void makeGauges() {
   makeHub(WATER_X, GAUGE_Y, 5);
 }
 
-// Pave noir des voyants dans son cadre argent, rangee par rangee comme sur la voiture
+// Pave noir des voyants, rangee par rangee comme sur la voiture
 static void makeLamps() {
-  makeBox(LAMPS_X - 1, LAMPS_Y - 1, LAMPS_W + 2, LAMPS_H + 2, FRAME);
   makeBox(LAMPS_X, LAMPS_Y, LAMPS_W, LAMPS_H, HUB);
   const int x0 = LAMPS_X, x1 = LAMPS_X + 9, x2 = LAMPS_X + 18;  // trois icones de 8 pixels
   lampStop = makeText(LAMPS_X + 1, LAMPS_Y + 3, 16, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "STOP");
@@ -136,7 +138,8 @@ static void makeLamps() {
 }
 
 static void build() {
-  // Le panneau gris d'abord : les anneaux des cadrans passent devant ses coins
+  // La plaque argent et le panneau sombre d'abord : les anneaux des cadrans passent devant
+  makeBox(30, 23, 68, 41, PLATE);
   makeGauges();
   makeTach();
   makeSpeedometer();
@@ -145,7 +148,7 @@ static void build() {
 
 static void reset() {
   maxRpm = DEFAULT_MAX_RPM;
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
+  configure();
 }
 
 static void render(const OutGauge::Data& d, uint32_t nowMs) {
@@ -153,7 +156,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
   if (d.rpm > maxRpm) {
     maxRpm = d.rpm;
-    tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false);
+    configure();
   }
   pointNeedle(rpmNeedle, DIAL_START + (int)(DIAL_SWEEP * clamp01(d.rpm / tachTop)));
   float speed = Units::speed(d.speedKmh);

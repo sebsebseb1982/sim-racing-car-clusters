@@ -1,3 +1,4 @@
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -7,7 +8,7 @@
 // centre et devant, aiguilles orange, et une fenetre LCD orange en bas de chaque cadran.
 //   gauche : petit cadran (vitesse, ou regime si la vitesse est au centre), LCD = vitesse
 //   centre : grand cadran (regime, ou vitesse), LCD = rapport engage
-//   droite : temperature d'eau (en haut) et essence (a droite), LCD = heure (NTP)
+//   droite : temperature d'eau (en haut) et essence (a droite), chacune avec son pivot, LCD = heure (NTP)
 // Voyants dans les coins du haut, libres au-dessus des petits cadrans.
 namespace Dashboard {
 namespace Porsche911 {
@@ -29,12 +30,14 @@ struct Dial {
   int cx() const { return x + size / 2; }
   int cy() const { return y + size / 2; }
 };
-// Grand cadran : centre (64, 32). Petit : centre (22, 32), echelle de 7 h 30 a 1 h 30, la fin passe
+// Grand cadran : centre (64, 32) ; sur la voiture, 1 est a 9 heures, 4 en haut et 7 a 3 heures. Petit : centre (22, 32), echelle de 7 h 30 a 1 h 30, la fin passe
 // sous le grand cadran comme sur la voiture
-static const Dial CENTER = {32, 0, 64, 135, 270, 5, 3, -9, 26, 2, 9};
+static const Dial CENTER = {32, 0, 64, 150, 240, 5, 3, -9, 26, 2, 9};
 static const Dial LEFT = {0, 10, 44, 135, 180, 4, 2, -10, 17, 1, 7};
 
 static const int GAUGES_X = 84, GAUGES_Y = 10, GAUGES_SIZE = 44;  // eau et essence, centre (106, 32)
+// Pivots des deux aiguilles, decales du centre du cadran comme sur la voiture
+static const int WATER_PX = 100, WATER_PY = 28, FUEL_PX = 106, FUEL_PY = 37;
 static int speedMax;  // km/h ou mph, selon les unites : fin de l'echelle du compteur
 static const int WATER_START = 240, WATER_SWEEP = 70;  // en haut, de gauche a droite
 static const float WATER_MIN = 50, WATER_MAX = 130;
@@ -112,21 +115,34 @@ static void makeTach(const Dial& d) {
   makeHub(d);
 }
 
+// Aiguille au pivot decale : vise le point de l'echelle (rayon 19, centree sur le cadran) a l'angle demande
+static void pointGauge(Needle& needle, float angle) {
+  const float rad = angle * 0.0174533f;
+  const float x = GAUGES_X + GAUGES_SIZE / 2 + 19 * cosf(rad) - needle.cx;
+  const float y = GAUGES_Y + GAUGES_SIZE / 2 + 19 * sinf(rad) - needle.cy;
+  pointNeedle(needle, (int)lroundf(atan2f(y, x) * 57.29578f));
+}
+
+static void makeGaugeHub(int x, int y) { makeDisc(x - 2, y - 2, 5, BLACK, 1, RING); }
+
 static void makeTempFuel() {
   const int cx = GAUGES_X + GAUGES_SIZE / 2, cy = GAUGES_Y + GAUGES_SIZE / 2;
   makeDisc(GAUGES_X, GAUGES_Y, GAUGES_SIZE, BLACK, 1, RING);
   lv_obj_t* water = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, WATER_START, WATER_SWEEP, 5, 2, 4, 2, WHITE);
   lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
   lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
+  // Repere bleu du froid, comme sur la voiture
+  lv_scale_set_section_range(water, addSection(water, BLUE, 0, true), (int)WATER_MIN, (int)WATER_MIN + 5);
   // Echelle tracee de haut en bas (sens horaire) : la reserve est a la fin
   lv_obj_t* fuel = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, FUEL_EMPTY - FUEL_SWEEP + 360, FUEL_SWEEP, 5, 2, 4, 2, WHITE);
   lv_scale_set_range(fuel, 0, 100);
   lv_scale_set_section_range(fuel, addSection(fuel, RED, 0, true), 100 - (int)(FUEL_LOW * 100), 100);
-  waterIcon = makeText(cx - 4, cy - 15, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
-  fuelIcon = makeText(cx + 7, cy + 5, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
-  makeNeedle(waterNeedle, cx, cy, 16, 1, NEEDLE);
-  makeNeedle(fuelNeedle, cx, cy, 16, 1, NEEDLE);
-  makeDisc(cx - 3, cy - 3, 7, BLACK, 1, RING);
+  waterIcon = makeText(cx + 4, cy - 14, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
+  fuelIcon = makeText(cx + 4, cy + 11, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
+  makeNeedle(waterNeedle, WATER_PX, WATER_PY, 11, 1, NEEDLE);
+  makeNeedle(fuelNeedle, FUEL_PX, FUEL_PY, 14, 1, NEEDLE);
+  makeGaugeHub(WATER_PX, WATER_PY);
+  makeGaugeHub(FUEL_PX, FUEL_PY);
 }
 
 static void build(bool speedCenter) {
@@ -174,8 +190,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   pointNeedle(rpmNeedle, tachDial->start + (int)(tachDial->sweep * clamp01(d.rpm / tachTop)));
   float speed = Units::speed(d.speedKmh);
   pointNeedle(speedNeedle, speedDial->start + (int)(speedDial->sweep * clamp01(speed / speedMax)));
-  pointNeedle(waterNeedle, WATER_START + (int)(WATER_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN))));
-  pointNeedle(fuelNeedle, FUEL_EMPTY - (int)(FUEL_SWEEP * clamp01(d.fuel)));
+  pointGauge(waterNeedle, WATER_START + WATER_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN)));
+  pointGauge(fuelNeedle, FUEL_EMPTY - FUEL_SWEEP * clamp01(d.fuel));
 
   snprintf(text, sizeof(text), "%d", (int)(speed + 0.5f));
   setText(speedText, text);

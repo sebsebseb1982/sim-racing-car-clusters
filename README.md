@@ -26,7 +26,7 @@ Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent,
 
 - **à gauche**, le compteur de vitesse, et dessous un écran LCD orange avec la vitesse en chiffres ;
 - **au centre**, le compte-tours, avec le rapport engagé dans sa fenêtre LCD. Le rapport clignote en rouge quand il faut monter un rapport ;
-- **à droite**, la température d'eau (en haut) et l'essence (à droite), puis l'heure dans le LCD, mise à l'heure par Internet (NTP, voir [Heure](#heure)).
+- **à droite**, la température d'eau (en haut, avec un repère bleu à froid) et l'essence (à droite), chacune avec son propre pivot comme sur la voiture, puis l'heure dans le LCD, mise à l'heure par Internet (NTP, voir [Heure](#heure)).
 
 ### Porsche 911 996 (vitesse au centre)
 
@@ -38,15 +38,15 @@ Le même tableau avec les deux grands cadrans échangés : la vitesse au centre,
 
 ![BMW E46](docs/bmw-serie3-e46.png)
 
-Inspiré du combiné des E46, avec la zone rouge variable et la température d'huile de la M3 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
+Inspiré du combiné des E46, avec la zone rouge variable et la température d'huile de la M3 : sur une planche grise, deux grands cadrans noirs cerclés de chrome et coupés à plat en bas, et deux petits dans les coins du bas (essence à gauche, eau à droite). Sous les grands cadrans, un LCD rouge montre le rapport et la vitesse, entre les voyants de batterie et d'huile. Les autres voyants sont dans la petite fenêtre du haut (feux de route, frein à main), dans les coins (ABS, TC) et au-dessus des petits cadrans (clignotants).
 
-Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
+Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours, à la place de l'économètre de la voiture, est la température d'huile.
 
 ### BMW E36
 
 ![BMW E36](docs/bmw-serie3-e36.png)
 
-Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à aiguilles à la place du compte-tours : deux grands cadrans noirs, deux petits plus bas dans les coins, graduations, chiffres et aiguilles blancs.
+Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à aiguilles à la place du compte-tours : sur une planche grise, deux grands cadrans noirs, deux petits plus bas dans les coins, graduations, chiffres et aiguilles blancs.
 
 - **à gauche**, le compteur de vitesse, jusqu'à 220 km/h (chiffres 20, 60, 100… : un sur deux, faute de place). Dans son bas, le LCD du totaliseur montre la distance parcourue depuis le début de la partie ;
 - **à droite**, l'horloge, mise à l'heure par Internet (NTP, voir [Heure](#heure)). Ses aiguilles restent cachées tant que l'heure n'a pas été reçue ;
@@ -60,20 +60,20 @@ Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à ai
 
 Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert où les segments éteints restent visibles en fantôme.
 
-- en haut, le compte-tours en barregraphe qui monte en courbe, avec sa zone rouge ;
-- au centre, le rapport (à gauche) et la vitesse en chiffres 7 segments ;
-- à droite, la température d'eau en barregraphe vertical (jaune à froid, tout en rouge en surchauffe) ;
-- en bas, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
+- le compte-tours en barregraphe : une courbe qui part du bas à gauche et s'aplatit en haut, avec sa zone rouge ;
+- au-dessus de la courbe, dans le coin où la voiture a son logo, le rapport ; dessous, la vitesse, tous deux en chiffres 7 segments ;
+- à droite, la température d'eau en barregraphe vertical (tout en rouge en surchauffe), longé d'un filet jaune (froid), vert et rouge (chaud) ;
+- en bas, sous un filet gris, les voyants puis quatre petites fenêtres : distance parcourue depuis le début de la partie, heure, température d'huile, et essence avec un **R** rouge en réserve.
 
 ### Chevrolet Corvette C4
 
 ![Chevrolet Corvette C4](docs/chevrolet-corvette-c4.png)
 
-Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregraphes faits de fines barres horizontales qui montent en penchant vers la droite, et des chiffres orange dont les segments éteints restent visibles en fantôme.
+Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : la vitesse en fines barres horizontales qui montent en penchant vers la droite, le régime en arche, et des chiffres orange dont les segments éteints restent visibles en fantôme.
 
 - **à gauche**, la vitesse en barregraphe (0 à 240 km/h) et en chiffres ;
 - **au centre**, en haut, les températures d'eau et d'huile dans deux fenêtres cerclées d'orange, et l'essence en barres entre les deux. Les chiffres passent au rouge en surchauffe, les barres d'essence et la pompe en réserve. Dessous, le rapport engagé (rouge en marche arrière), la distance parcourue depuis le début de la partie, puis les voyants ;
-- **à droite**, le compte-tours en barregraphe avec sa zone rouge, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
+- **à droite**, le compte-tours en arche de tranches verticales, vertes, orange juste avant la zone rouge, puis rouges, et le régime en centaines de tr/min. La flèche en haut à gauche s'allume quand il faut monter un rapport.
 
 ### Fiat 500 (Veglia)
 
@@ -81,7 +81,7 @@ Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregr
 
 Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les voitures anciennes : un seul compteur rond au centre, sans compte-tours, rapport ni jauges.
 
-- la vitesse à aiguille, de 0 à 120 km/h ; au-delà, l'aiguille reste en butée ;
+- la vitesse à aiguille, de 0 à 120 km/h ; au-delà, l'aiguille reste en butée. Les trois points rouges reprennent les repères I, II et III de la voiture (les rapports) ;
 - le compteur kilométrique à tambours : distance parcourue depuis le début de la partie, avec les dixièmes sur fond rouge ;
 - en bas de l'anneau, les quatre voyants de la 500, de gauche à droite : feux de route (bleu), générateur, c'est-à-dire batterie (rouge), réserve d'essence (orange), huile (rouge, aussi à 130 °C) ;
 - les clignotants, de chaque côté.
@@ -90,12 +90,13 @@ Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les v
 
 ![Pagani Huayra](docs/pagani-huayra.png)
 
-Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec chiffres et graduations vert d'eau. Les aiguilles sont chromées, à pointe rouge, et reposent à 6 heures.
+Inspiré du combiné de la Pagani Huayra : deux grands cadrans cerclés de chrome et deux petits dans les coins du bas, avec chiffres et graduations vert d'eau. Les aiguilles sont chromées, à pointe rouge, et reposent à 6 heures.
 
 - **à gauche**, le compte-tours, qui tourne dans le sens des aiguilles d'une montre, avec sa zone rouge ;
 - **à droite**, le compteur de vitesse (jusqu'à 360 km/h), qui tourne dans l'autre sens, comme sur la voiture ;
 - **au centre**, l'écran couleur cerclé de bleu : l'heure, la vitesse en chiffres, le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport), la température d'huile et la distance parcourue depuis le début de la partie ;
-- au-dessus des cadrans, les voyants ; en dessous, la température d'eau (à gauche) et l'essence (à droite) en barregraphes, rouge en surchauffe, orange en réserve.
+- **dans les coins du bas**, la température d'eau (à gauche) et l'essence (à droite). L'icône passe au rouge en surchauffe, à l'orange en réserve ;
+- les voyants : batterie et huile dans le quart libre du compte-tours, ABS et TC dans celui du compteur, comme sur la voiture ; clignotants, frein à main et feux de route sous les cadrans.
 
 ### Renault Clio 2 RS
 
@@ -103,10 +104,10 @@ Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec
 
 Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau argent, avec des aiguilles rouges qui partent de 7 heures.
 
-- **à gauche**, le compte-tours, en milliers de tr/min, avec sa zone rouge en graduations et chiffres rouges ;
+- **à gauche**, le compte-tours, en centaines de tr/min (chiffres 20, 40, 60, 80 : un sur deux, faute de place), avec sa zone rouge en graduations et chiffres rouges ;
 - **à droite**, le compteur de vitesse (jusqu'à 240 km/h, chiffres tous les 60), et dans son bas un petit LCD avec le rapport engagé. Celui-ci passe au rouge en marche arrière et clignote en rouge quand il faut monter un rapport ;
-- **au centre, en haut**, le panneau gris avec l'essence (à gauche, réserve en rouge en bas) et la température d'eau (à droite, zone rouge en haut), face à face comme sur la voiture ;
-- **au centre, en bas**, le pavé de voyants noir dans son cadre argent : STOP (rouge, eau ou huile en surchauffe) et feux de route, clignotants et réserve d'essence, TC et ABS, puis batterie, huile et frein à main.
+- **au centre, en haut**, le panneau sombre avec l'essence (à gauche, réserve en rouge en bas) et la température d'eau (à droite, zone rouge en haut), face à face comme sur la voiture ;
+- **au centre, en bas**, le pavé de voyants noir sur sa plaque argent : STOP (rouge, eau ou huile en surchauffe) et feux de route, clignotants et réserve d'essence, TC et ABS, puis batterie, huile et frein à main.
 
 ### Lancia Delta Integrale
 
@@ -124,10 +125,10 @@ Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche gris
 
 ![Lexus IS 300](docs/lexus-is300.png)
 
-Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent, des cadrans anthracite et des aiguilles rouges, avec un grand compteur qui passe devant les deux autres cadrans.
+Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent, des cadrans anthracite et des aiguilles rouges (blanches dans les petits cadrans), avec un grand compteur qui passe devant les deux autres cadrans.
 
 - **au centre**, le compteur de vitesse, jusqu'à 260 km/h. Son cœur est un disque argent avec trois petits cadrans, disposés comme sur la voiture : pression du turbo en haut (de 0 à 1,2 bar, l'aiguille reste à 0 sans turbo), température d'huile à droite, température d'eau en bas. Le turbo et l'huile remplacent l'économètre et le voltmètre, car le jeu ne transmet ni la consommation ni la tension. Les icônes de l'huile et de l'eau passent au rouge en surchauffe ;
-- **à gauche**, le compte-tours, en milliers de tr/min, qui part de 6 heures, avec sa zone rouge en graduations et chiffres rouges ;
+- **à gauche**, le compte-tours, en milliers de tr/min, qui part de 6 heures, avec sa zone rouge en bande et chiffres rouges ;
 - **à droite**, l'essence, plein (F) en haut et vide (E) à droite ; la pompe passe à l'orange en réserve. Dessous, le LCD vert montre le rapport engagé (rouge en marche arrière, clignotant en rouge quand il faut monter un rapport) et la distance parcourue depuis le début de la partie ;
 - **en haut**, les voyants : clignotant gauche, frein à main, ABS et batterie d'un côté, huile, TC, feux de route et clignotant droit de l'autre.
 
@@ -213,7 +214,7 @@ L'ESP32 utilisé n'a pas de PSRAM, et il ne reste qu'environ 60 Ko de RAM une fo
 
 - couleurs sur 6 bits par composante (`PIXEL_COLOR_DEPTH_BITS=6`) et un seul tampon d'affichage, au lieu de deux ;
 - LVGL réduit au strict nécessaire ([include/lv_conf.h](include/lv_conf.h)) : pas de thème, mémoire prise à la demande, tampon de dessin d'un quart d'écran ;
-- le Digifiz, la Corvette C4 et la Pagani dessinent leurs segments (barres, chiffres 7 segments : jusqu'à ~180) avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM. Ce moteur de segments (`Ui::Segments`) et son tableau sont communs à ces cadrans.
+- le Digifiz, la Corvette C4, l'AstraDome et la BX dessinent leurs segments (barres, chiffres 7 segments : jusqu'à ~190) avec un seul objet LVGL : un objet par segment ne tiendrait pas en RAM. Ce moteur de segments (`Ui::Segments`) et son tableau sont communs à ces cadrans.
 
 ## Matériel
 

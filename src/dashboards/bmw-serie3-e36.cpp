@@ -4,7 +4,7 @@
 #include "ui.h"
 
 // Tableau "BMW E36" inspire du combine des E36 de base (316i, 318i) : une horloge a aiguilles a la place du
-// compte-tours. Deux grands cadrans noirs (vitesse a gauche, horloge a droite), deux petits plus bas dans
+// compte-tours. Sur une planche grise, deux grands cadrans noirs (vitesse a gauche, horloge a droite), deux petits plus bas dans
 // les coins (essence a gauche, eau a droite), graduations, chiffres et aiguilles blancs.
 // Dans le bas du compteur, le LCD du totaliseur : distance parcourue depuis le debut de la partie.
 // Entre les deux cadrans, le petit carre de l'indicateur de boite auto : rapport engage.
@@ -13,19 +13,20 @@ namespace Dashboard {
 namespace E36 {
 using namespace Ui;
 
-static const uint32_t FACE = 0x080808;
+static const uint32_t PANEL = 0x202020;  // planche grise
+static const uint32_t FACE = 0x000000;
 static const uint32_t RING = 0x606060;
 static const uint32_t NEEDLE = 0xFFFFFF;
 static const uint32_t HUB = 0x000000;
-static const uint32_t HUB_RING = 0x404040;
-static const uint32_t STRIP = 0x101010;  // fenetres des voyants
+static const uint32_t HUB_RING = 0x505050;
+static const uint32_t STRIP = 0x000000;  // fenetres des voyants
 static const uint32_t LCD_BG = 0x140800;
 static const uint32_t LCD_TEXT = 0xFF6000;
 
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int BIG_SIZE = 54, BIG_Y = 0;
 static const int SPEEDO_X = 10, CLOCK_X = 64;  // centres (37, 27) et (91, 27)
-static const int SPEEDO_START = 135, SPEEDO_SWEEP = 270;
+static const int SPEEDO_START = 135, SPEEDO_SWEEP = 250;  // 120 presque en haut, 220 a 4 heures
 static const int CLOCK_START = 270;  // 12 heures en haut
 static const int SMALL_SIZE = 20, SMALL_Y = 43;
 static const int FUEL_X = 0, WATER_X = 108;           // centres (10, 53) et (118, 53)
@@ -63,7 +64,7 @@ static void makeSpeedometer() {
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(s, true);
   lv_obj_set_style_pad_radial(s, -9, LV_PART_INDICATOR);
-  makeText(cx - 11, cy + 6, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(cx - 8, cy - 11, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Totaliseur dans le bas du cadran
   makeBox(cx - 12, 43, 24, 8, LCD_BG);
@@ -117,6 +118,8 @@ static void makeWater() {
 }
 
 static void build() {
+  lv_obj_t* panel = makeBox(0, 0, 128, 64, PANEL);
+  lv_obj_set_style_radius(panel, 0, 0);
   makeSpeedometer();
   makeClock();
   makeFuel();
@@ -139,8 +142,8 @@ static void build() {
   lampOil = makeText(97, STRIP_Y + 1, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "h");
 
   // Clignotants a mi-hauteur, de part et d'autre des grands cadrans
-  signalLeft = makeText(0, 20, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
-  signalRight = makeText(120, 20, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "b");
+  signalLeft = makeText(0, 20, 8, fontIcons, FACE, LV_TEXT_ALIGN_LEFT, "a");
+  signalRight = makeText(120, 20, 8, fontIcons, FACE, LV_TEXT_ALIGN_LEFT, "b");
 }
 
 static void reset() {
@@ -195,8 +198,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GREY);
   setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : GREY);
 
-  setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
-  setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);
+  setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : FACE);
+  setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : FACE);
   setTextColor(fullBeam, d.lights & OutGauge::LIGHT_FULLBEAM ? BLUE : OFF);
   setTextColor(handbrake, d.lights & OutGauge::LIGHT_HANDBRAKE ? RED : OFF);
   setTextColor(lampAbs, d.lights & OutGauge::LIGHT_ABS ? AMBER : OFF);

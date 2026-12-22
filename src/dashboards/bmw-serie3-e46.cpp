@@ -3,19 +3,22 @@
 #include "ui.h"
 
 // Tableau "BMW" inspire du combine des E46, avec la zone rouge variable et la temperature d'huile de la M3 :
-// deux grands cadrans gris cercles de chrome (vitesse, regime), deux petits plus bas dans les coins (essence
-// a gauche, eau a droite), aiguilles orange.
+// sur une planche grise, deux grands cadrans noirs cercles de chrome et coupes a plat en bas (vitesse, regime),
+// deux petits plus bas dans les coins (essence a gauche, eau a droite), aiguilles orange.
 // Dans le compte-tours : la zone rouge et, devant elle, les segments jaunes de la zone rouge variable,
 // allumes moteur froid et qui s'eteignent a mesure que l'huile chauffe ; en bas, la temperature d'huile.
-// LCD rouge en bas au centre : rapport et vitesse.
+// Sous les grands cadrans, le LCD rouge (rapport et vitesse) entre deux fenetres de voyants, comme sur la voiture.
 namespace Dashboard {
 namespace Bmw {
 using namespace Ui;
 
-static const uint32_t FACE = 0x181818;
+static const uint32_t PANEL = 0x282828;     // planche grise
+static const uint32_t FACE = 0x000000;
+static const uint32_t WINDOW = 0x000000;    // fenetres des voyants
+static const uint32_t LAMP_OFF = 0x000000;  // voyants eteints poses sur la planche, comme les fleches de la voiture
 static const uint32_t CHROME = 0xA0A0A0;
 static const uint32_t NEEDLE = 0xFF3000;
-static const uint32_t HUB = 0x000000;
+static const uint32_t HUB = 0x303030;
 static const uint32_t WARM = 0xC0FF00;  // segments de la zone rouge variable
 static const uint32_t LCD_BG = 0x140000;
 static const uint32_t LCD_TEXT = 0xFF2800;
@@ -23,11 +26,14 @@ static const uint32_t LCD_TEXT = 0xFF2800;
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int BIG_SIZE = 54, BIG_Y = 0;
 static const int SPEEDO_X = 10, TACH_X = 64;          // centres (37, 27) et (91, 27)
-static const int BIG_START = 135, BIG_SWEEP = 270;
+static const int SPEEDO_START = 135, SPEEDO_SWEEP = 270;
+static const int TACH_START = 150, TACH_SWEEP = 240;  // 0 a 7 (x1000), un peu plus haut que l'echelle des vitesses
+static const int TACH_MIN_TOP = 7;
+static const int CUT_Y = 50;  // bas des grands cadrans, coupes a plat
 static const int SMALL_SIZE = 20, SMALL_Y = 43;
 static const int FUEL_X = 0, WATER_X = 108;           // centres (10, 53) et (118, 53)
 static const int SMALL_START = 200, SMALL_SWEEP = 140;  // arc en haut, de gauche a droite
-static const int OIL_SIZE = 15, OIL_X = 84, OIL_Y = 39;  // dans le bas du compte-tours, centre (91, 46)
+static const int OIL_SIZE = 19, OIL_X = 82, OIL_Y = 37;  // dans le bas du compte-tours, centre (91, 46)
 
 static int speedMax;  // km/h ou mph, selon les unites : fin de l'echelle du compteur
 static const float WATER_MIN = 50, WATER_MAX = 130;
@@ -56,6 +62,16 @@ static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 0, 0); }
 
+// Bas plat d'un grand cadran : la planche recouvre le bas du disque, sous une corde de chrome
+static void cutDial(int x) {
+  lv_obj_t* cover = makeBox(x, CUT_Y, BIG_SIZE, BIG_SIZE - CUT_Y, PANEL);
+  lv_obj_set_style_radius(cover, 0, 0);
+  lv_obj_t* chord = makeBox(x + 13, CUT_Y, 28, 1, CHROME);
+  lv_obj_set_style_radius(chord, 0, 0);
+}
+
+static lv_scale_section_t* addZone(lv_obj_t* scale, uint32_t color) { return addSection(scale, color, 2, false); }
+
 static void makeSpeedometer() {
   static const char* LABELS[] = {"0", "50", "100", "150", "200", "250", "300", nullptr};
   static const char* LABELS_MPH[] = {"0", "40", "80", "120", "160", "200", nullptr};
@@ -64,35 +80,43 @@ static void makeSpeedometer() {
   speedMax = mph ? 200 : 300;
   makeDisc(SPEEDO_X, BIG_Y, BIG_SIZE, FACE, 1, CHROME);
   // Une graduation tous les 10 km/h ou 10 mph
-  lv_obj_t* s = makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, BIG_START, BIG_SWEEP, mph ? 21 : 31, mph ? 4 : 5, 4, 2, WHITE);
+  lv_obj_t* s = makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, SPEEDO_START, SPEEDO_SWEEP, mph ? 21 : 31, mph ? 4 : 5, 4, 2, WHITE);
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(s, true);
   lv_obj_set_style_pad_radial(s, -9, LV_PART_INDICATOR);
-  makeText(cx - 8, 44, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(cx - 8, 43, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  cutDial(SPEEDO_X);
   makeNeedle(speedNeedle, cx, cy, 22, 2, NEEDLE);
   makeHub(cx, cy, 9);
+}
+
+static void rescale() {
+  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, true, 1, TACH_MIN_TOP);
+  redStart = (int)(maxRpm * RED_ZONE);
+  warmStart = -1;  // place au prochain render()
 }
 
 static void makeTach() {
   const int cx = TACH_X + BIG_SIZE / 2, cy = BIG_Y + BIG_SIZE / 2;
   makeDisc(TACH_X, BIG_Y, BIG_SIZE, FACE, 1, CHROME);
-  tach = makeScale(TACH_X, BIG_Y, BIG_SIZE, BIG_START, BIG_SWEEP, 17, 2, 4, 2, WHITE);
+  tach = makeScale(TACH_X, BIG_Y, BIG_SIZE, TACH_START, TACH_SWEEP, 15, 2, 4, 2, WHITE);
   lv_scale_set_label_show(tach, true);
   lv_obj_set_style_pad_radial(tach, -9, LV_PART_INDICATOR);
   redZone = addSection(tach, RED, 3, true);
   warmZone = addSection(tach, WARM, 3, false);
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, true);
-  redStart = (int)(maxRpm * RED_ZONE);
-  warmStart = -1;  // place au premier render()
-  makeText(cx - 10, 33, 20, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x1000");
+  rescale();
+  cutDial(TACH_X);
+  makeText(cx - 9, 16, 20, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x1000");
 
   // Temperature d'huile : petit arc gris et son aiguille
-  lv_obj_t* oil = makeScale(OIL_X, OIL_Y, OIL_SIZE, SMALL_START, SMALL_SWEEP, 3, 1, 2, 2, WHITE);
+  lv_obj_t* oil = makeScale(OIL_X, OIL_Y, OIL_SIZE, SMALL_START, SMALL_SWEEP, 5, 2, 3, 2, WHITE);
   lv_obj_set_style_arc_width(oil, 1, LV_PART_MAIN);
   lv_obj_set_style_arc_color(oil, lv_color_hex(GREY), LV_PART_MAIN);
   lv_scale_set_range(oil, (int)OIL_MIN, (int)OIL_MAX);
-  makeNeedle(oilNeedle, OIL_X + OIL_SIZE / 2, OIL_Y + OIL_SIZE / 2, 6, 1, NEEDLE);
+  lv_scale_set_section_range(oil, addZone(oil, RED), (int)OIL_HOT, (int)OIL_MAX);
+  makeNeedle(oilNeedle, OIL_X + OIL_SIZE / 2, OIL_Y + OIL_SIZE / 2, 7, 1, NEEDLE);
+  makeHub(OIL_X + OIL_SIZE / 2, OIL_Y + OIL_SIZE / 2, 3);
 
   makeNeedle(rpmNeedle, cx, cy, 22, 2, NEEDLE);
   makeHub(cx, cy, 9);
@@ -126,31 +150,32 @@ static void makeWater() {
 }
 
 static void build() {
+  lv_obj_t* panel = makeBox(0, 0, 128, 64, PANEL);
+  lv_obj_set_style_radius(panel, 0, 0);
   makeSpeedometer();
   makeTach();
   makeFuel();
   makeWater();
 
-  makeBox(30, 54, 68, 10, LCD_BG);
-  gearText = makeText(32, 55, 8, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_LEFT, "N");
-  speedText = makeText(44, 55, 32, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_RIGHT, "0");
-  makeText(78, 57, 16, fontTiny, LCD_TEXT, LV_TEXT_ALIGN_LEFT, Units::speedUnit());
+  // Sous les grands cadrans : batterie, LCD, huile
+  makeBox(21, 53, 11, 10, WINDOW);
+  makeBox(96, 53, 11, 10, WINDOW);
+  lampBattery = makeText(23, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "g");
+  lampOil = makeText(98, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "h");
+  makeBox(34, 53, 60, 10, LCD_BG);
+  gearText = makeText(36, 54, 8, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_LEFT, "N");
+  speedText = makeText(44, 54, 32, lv_font_unscii_8, LCD_TEXT, LV_TEXT_ALIGN_RIGHT, "0");
+  makeText(78, 56, 16, fontTiny, LCD_TEXT, LV_TEXT_ALIGN_LEFT, Units::speedUnit());
 
-  // Voyants dans les espaces libres autour du haut des grands cadrans
-  signalLeft = makeText(0, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
-  lampAbs = makeText(10, 1, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "ABS");
-  lampTc = makeText(0, 9, 8, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "TC");
-  lampOil = makeText(52, 0, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "OIL");
-  lampBattery = makeText(64, 0, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "BAT");
-  handbrake = makeText(60, 6, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "c");
-  fullBeam = makeText(110, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
-  signalRight = makeText(120, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "b");
-}
-
-static void rescale() {
-  tachTop = configureTach(tach, redZone, maxRpm, tachLabels, true);
-  redStart = (int)(maxRpm * RED_ZONE);
-  warmStart = -1;
+  // Clignotants au-dessus des petits cadrans, feux de route et frein a main dans la fenetre du haut, entre les
+  // grands cadrans ; ABS et TC dans les coins
+  signalLeft = makeText(1, 34, 8, fontIcons, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "a");
+  lampAbs = makeText(1, 1, 12, fontTiny, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "ABS");
+  lampTc = makeText(119, 1, 8, fontTiny, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "TC");
+  makeBox(54, 0, 20, 7, WINDOW);
+  handbrake = makeText(65, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "c");
+  fullBeam = makeText(55, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
+  signalRight = makeText(119, 34, 8, fontIcons, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "b");
 }
 
 static void reset() {
@@ -172,9 +197,9 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
     lv_scale_set_section_range(tach, warmZone, warmStart, redStart);  // vide une fois chaud
   }
 
-  pointNeedle(rpmNeedle, BIG_START + (int)(BIG_SWEEP * clamp01(d.rpm / tachTop)));
+  pointNeedle(rpmNeedle, TACH_START + (int)(TACH_SWEEP * clamp01(d.rpm / tachTop)));
   float speed = Units::speed(d.speedKmh);
-  pointNeedle(speedNeedle, BIG_START + (int)(BIG_SWEEP * clamp01(speed / speedMax)));
+  pointNeedle(speedNeedle, SPEEDO_START + (int)(SPEEDO_SWEEP * clamp01(speed / speedMax)));
   pointNeedle(oilNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01((d.oilTemp - OIL_MIN) / (OIL_MAX - OIL_MIN))));
   pointNeedle(fuelNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01(d.fuel)));
   pointNeedle(waterNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN))));
@@ -192,12 +217,12 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GREY);
   setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : GREY);
 
-  setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
-  setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);
+  setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : LAMP_OFF);
+  setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : LAMP_OFF);
   setTextColor(handbrake, d.lights & OutGauge::LIGHT_HANDBRAKE ? RED : OFF);
   setTextColor(fullBeam, d.lights & OutGauge::LIGHT_FULLBEAM ? BLUE : OFF);
-  setTextColor(lampAbs, d.lights & OutGauge::LIGHT_ABS ? AMBER : OFF);
-  setTextColor(lampTc, d.lights & OutGauge::LIGHT_TC ? AMBER : OFF);
+  setTextColor(lampAbs, d.lights & OutGauge::LIGHT_ABS ? AMBER : LAMP_OFF);
+  setTextColor(lampTc, d.lights & OutGauge::LIGHT_TC ? AMBER : LAMP_OFF);
   setTextColor(lampBattery, d.lights & OutGauge::LIGHT_BATTERY ? RED : OFF);
   setTextColor(lampOil, (d.lights & OutGauge::LIGHT_OIL) || d.oilTemp >= OIL_HOT ? RED : OFF);
 }

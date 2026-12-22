@@ -4,36 +4,39 @@
 #include <time.h>
 #include "ui.h"
 
-// Tableau inspire du combine de la Pagani Huayra : deux cadrans ronds cercles de chrome, chiffres et
+// Tableau inspire du combine de la Pagani Huayra : deux grands cadrans ronds cercles de chrome, chiffres et
 // graduations vert d'eau lumineux, aiguilles chromees a pointe rouge, au repos a 6 heures. Le compte-tours
 // (a gauche) tourne dans le sens horaire, le compteur (a droite) dans l'autre sens, comme sur la voiture.
 // Au centre, l'ecran couleur cercle de bleu : heure, vitesse, rapport, temperature d'huile, trajet.
-// Voyants dans les bandes libres au-dessus des cadrans ; en dessous, eau (gauche) et essence (droite)
-// en barregraphes (Ui::Segments).
+// Dans les coins du bas, deux petits cadrans : eau (gauche) et essence (droite). Comme sur la voiture, des
+// voyants occupent le quart sans echelle de chaque grand cadran ; les autres sont sous les cadrans.
 namespace Dashboard {
 namespace Pagani {
 using namespace Ui;
 
 static const uint32_t GLOW = 0x30FFC0;        // chiffres et graduations
-static const uint32_t GLOW_GHOST = 0x062018;
-static const uint32_t FACE = 0x14181C;
+static const uint32_t GLOW_DIM = 0x189070;    // graduations et icones des petits cadrans
+static const uint32_t FACE = 0x101C1C;
+static const uint32_t LAMP_OFF = 0x000000;    // voyants eteints dans les cadrans : trous noirs
 static const uint32_t CHROME = 0xA8A8A8;
 static const uint32_t NEEDLE = 0xE0E0E0, NEEDLE_TIP = 0xFF2020;
 static const uint32_t SCREEN_BG = 0x000C20, SCREEN_FRAME = 0x40A0FF, SCREEN_BAR = 0x1050B0;
 static const uint32_t SCREEN_DIM = 0x80A0C0;
 
-// Cadrans : diametre 48, centres (24, 32) et (104, 32) ; aiguilles au repos a 6 heures (90 degres)
+// Cadrans : diametre 48, centres (24, 24) et (104, 24) ; aiguilles au repos a 6 heures (90 degres)
 static const int DIAL = 48, BEZEL = 2;
-static const int TACH_X = 0, SPEEDO_X = 80, DIAL_Y = 8;
-static const int REST = 90, SWEEP = 300;
+static const int TACH_X = 0, SPEEDO_X = 80, DIAL_Y = 0;
+static const int REST = 90, SWEEP = 280;
 static int speedMax;  // km/h ou mph, selon les unites
 static const int NEEDLE_LENGTH = 18, TIP = 6;  // longueur totale, dont la pointe rouge
+// Petits cadrans : centres (10, 53) et (117, 53), devant les grands
+static const int SMALL = 21, SMALL_Y = 43, WATER_X = 0, FUEL_X = 107;
+static const int SMALL_START = 200, SMALL_SWEEP = 140;  // arc en haut, de gauche a droite
 
 static const float WATER_MIN = 50, WATER_MAX = 130;
 static const float WATER_HOT = 110;
 static const float OIL_HOT = 130;
 static const float FUEL_LOW = 0.1f;
-static const int BAR_SEGMENTS = 12;
 
 struct Pointer {
   Needle tip, body;  // la tige chromee couvre l'aiguille rouge, sauf sa pointe
@@ -45,11 +48,11 @@ static TachLabels tachLabels;
 static lv_obj_t* tach;
 static lv_scale_section_t* redZone;
 static Pointer rpmPointer, speedPointer;
-static int waterFirst, fuelFirst;
+static Needle waterNeedle, fuelNeedle;
 static float tripKm = 0;
 static uint32_t lastMs = 0;
 static lv_obj_t *clockText, *speedText, *gearText, *oilText, *tripText;
-static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil, *fuelIcon;
+static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil, *fuelIcon, *waterIcon;
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
@@ -74,15 +77,16 @@ static void point(Pointer& p, int angle) {
   pointNeedle(p.body, angle);
 }
 
-static int addBar(int x) {
-  int first = Segments::count();
-  for (int i = 0; i < BAR_SEGMENTS; i++) Segments::add(x + 3 * i, 58, 2, 5, GLOW_GHOST);
-  return first;
-}
-
-static void showBar(int first, float fraction, uint32_t on) {
-  int lit = (int)lroundf(BAR_SEGMENTS * clamp01(fraction));
-  for (int i = 0; i < BAR_SEGMENTS; i++) Segments::set(first + i, i < lit ? on : GLOW_GHOST);
+// Petit cadran : arc en haut, aiguille depuis le centre, icone dessous
+static lv_obj_t* makeSmallDial(int x, Needle& needle, lv_obj_t*& icon, const char* symbol) {
+  const int cx = x + SMALL / 2, cy = SMALL_Y + SMALL / 2;
+  makeDisc(x, SMALL_Y, SMALL, FACE, 1, CHROME);
+  lv_obj_t* s = makeScale(x + 1, SMALL_Y + 1, SMALL - 2, SMALL_START, SMALL_SWEEP, 7, 3, 3, 2, GLOW);
+  lv_obj_set_style_line_color(s, lv_color_hex(GLOW_DIM), LV_PART_ITEMS);
+  icon = makeText(cx - 2, cy + 2, 8, fontIcons, GLOW_DIM, LV_TEXT_ALIGN_LEFT, symbol);
+  makeNeedle(needle, cx, cy, 8, 1, NEEDLE);
+  makeDisc(cx - 1, cy - 1, 3, CHROME, 0, 0);
+  return s;
 }
 
 static lv_obj_t* screenText(int y, const lv_font_t& font, uint32_t color, const char* text) {
@@ -90,8 +94,6 @@ static lv_obj_t* screenText(int y, const lv_font_t& font, uint32_t color, const 
 }
 
 static void build() {
-  Segments::begin();
-
   // Compte-tours : sens horaire depuis 6 heures, chiffres en milliers
   tach = makeDial(TACH_X, REST, 17);
   redZone = addSection(tach, RED, 0, true);
@@ -119,21 +121,23 @@ static void build() {
   oilText = screenText(51, fontTiny, SCREEN_DIM, I18n::tr("OIL --", "HUI --"));
   tripText = screenText(57, fontTiny, SCREEN_DIM, "");
 
-  // Voyants, au-dessus des cadrans
-  signalLeft = makeText(0, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
-  handbrake = makeText(10, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "c");
-  lampAbs = makeText(20, 1, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "ABS");
-  lampBattery = makeText(34, 1, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "BAT");
-  lampTc = makeText(83, 1, 8, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "TC");
-  lampOil = makeText(93, 1, 12, fontTiny, OFF, LV_TEXT_ALIGN_LEFT, "OIL");
-  fullBeam = makeText(108, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
-  signalRight = makeText(120, 0, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "b");
+  // Voyants : dans le quart sans echelle des grands cadrans, en bas a droite puis en bas a gauche
+  lampBattery = makeText(29, 28, 8, fontIcons, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "g");
+  lampOil = makeText(27, 37, 8, fontIcons, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "h");
+  lampAbs = makeText(90, 31, 12, fontTiny, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "ABS");
+  lampTc = makeText(94, 38, 8, fontTiny, LAMP_OFF, LV_TEXT_ALIGN_LEFT, "TC");
+  // et sous les cadrans
+  signalLeft = makeText(25, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "a");
+  handbrake = makeText(37, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "c");
+  fullBeam = makeText(83, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "d");
+  signalRight = makeText(95, 55, 8, fontIcons, OFF, LV_TEXT_ALIGN_LEFT, "b");
 
-  // Eau et essence, sous les cadrans
-  makeText(0, 57, 8, fontIcons, GLOW, LV_TEXT_ALIGN_LEFT, "e");
-  waterFirst = addBar(11);
-  fuelIcon = makeText(81, 57, 8, fontIcons, GLOW, LV_TEXT_ALIGN_LEFT, "f");
-  fuelFirst = addBar(92);
+  lv_obj_t* water = makeSmallDial(WATER_X, waterNeedle, waterIcon, "e");
+  lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
+  lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
+  lv_obj_t* fuel = makeSmallDial(FUEL_X, fuelNeedle, fuelIcon, "f");
+  lv_scale_set_range(fuel, 0, 100);
+  lv_scale_set_section_range(fuel, addSection(fuel, RED, 0, true), 0, (int)(FUEL_LOW * 100));
 }
 
 static void reset() {
@@ -185,20 +189,19 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   else snprintf(text, sizeof(text), "%d%s", (int)trip % 100000, Units::distanceUnit());
   setText(tripText, text);
 
-  showBar(waterFirst, (d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN), d.waterTemp >= WATER_HOT ? RED : GLOW);
-  // Au moins une barre tant qu'il reste de l'essence ; l'icone garde l'alerte reservoir vide
-  uint32_t fuelColor = d.fuel < FUEL_LOW ? AMBER : GLOW;
-  showBar(fuelFirst, d.fuel > 0 ? LV_MAX(d.fuel, 1.0f / BAR_SEGMENTS) : 0, fuelColor);
-  setTextColor(fuelIcon, fuelColor);
+  pointNeedle(waterNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01((d.waterTemp - WATER_MIN) / (WATER_MAX - WATER_MIN))));
+  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : GLOW_DIM);
+  pointNeedle(fuelNeedle, SMALL_START + (int)(SMALL_SWEEP * clamp01(d.fuel)));
+  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GLOW_DIM);
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);
   setTextColor(handbrake, d.lights & OutGauge::LIGHT_HANDBRAKE ? RED : OFF);
   setTextColor(fullBeam, d.lights & OutGauge::LIGHT_FULLBEAM ? BLUE : OFF);
-  setTextColor(lampAbs, d.lights & OutGauge::LIGHT_ABS ? AMBER : OFF);
-  setTextColor(lampTc, d.lights & OutGauge::LIGHT_TC ? AMBER : OFF);
-  setTextColor(lampBattery, d.lights & OutGauge::LIGHT_BATTERY ? RED : OFF);
-  setTextColor(lampOil, d.lights & OutGauge::LIGHT_OIL ? RED : OFF);
+  setTextColor(lampAbs, d.lights & OutGauge::LIGHT_ABS ? AMBER : LAMP_OFF);
+  setTextColor(lampTc, d.lights & OutGauge::LIGHT_TC ? AMBER : LAMP_OFF);
+  setTextColor(lampBattery, d.lights & OutGauge::LIGHT_BATTERY ? RED : LAMP_OFF);
+  setTextColor(lampOil, d.lights & OutGauge::LIGHT_OIL ? RED : LAMP_OFF);
 }
 
 }  // namespace Pagani
