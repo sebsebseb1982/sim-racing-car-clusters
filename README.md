@@ -144,6 +144,18 @@ Inspiré de l'AstraDome, le combiné en forme de bulle des Chrysler de 1960 à 1
 - **au centre**, le rapport engagé : rouge en marche arrière, il clignote en rouge quand il faut monter un rapport (pas de compte-tours pour le voir, comme sur la voiture) ;
 - **dans les coins du bas**, les voyants : frein à main, batterie et huile à gauche, feux de route, ABS et TC à droite.
 
+### Citroën BX
+
+![Citroën BX](docs/citroen-bx.png)
+
+Inspiré du combiné Veglia de la Citroën BX : des panneaux noirs juxtaposés, marqués de fins repères en croix, des graduations et chiffres blancs, et des aiguilles orange sur de gros moyeux.
+
+- **à gauche**, l'huile en haut et l'essence en bas, avec leur zone rouge. L'icône passe au rouge en surchauffe ou en réserve. Le jeu ne transmet pas le niveau d'huile, que montre la jauge de la voiture : elle indique sa température ;
+- **le compteur de vitesse**, jusqu'à 220 km/h, dont l'aiguille repose presque à 6 heures. Sous le moyeu, le totaliseur à tambours montre la distance parcourue depuis le début de la partie, avec les dixièmes sur fond rouge ;
+- **au centre**, la colonne des sept voyants, chacun dans son cadre. De haut en bas : clignotants gauche et droit, feux de route, frein à main, batterie, huile et réserve d'essence ;
+- **le compte-tours**, en centaines de tr/min, avec sa bande rouge. L'échelle va jusqu'à 70 (7 000 tr/min) et s'agrandit au-delà. Sous le moyeu, le rapport engagé : rouge en marche arrière, il clignote en rouge quand il faut monter un rapport ;
+- **à droite**, dans les mêmes cadres, les voyants ABS, TC et eau. Comme sur la voiture, l'eau n'a pas de jauge : son thermomètre s'allume en rouge en surchauffe.
+
 ### Commun à tous les cadrans
 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
@@ -178,7 +190,7 @@ Le jeu envoie toujours des unités métriques. Les cadrans les convertissent au 
 
 | Grandeur | Métrique | Impérial |
 | --- | --- | --- |
-| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 120 au lieu de 200 pour l'AstraDome, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 160 au lieu de 260 pour l'IS 300, 140 au lieu de 220 pour la BMW E36) |
+| Vitesse, échelles des compteurs | km/h | mph (fin d'échelle : 200 au lieu de 300, 80 au lieu de 120 pour la Fiat 500, 120 au lieu de 200 pour l'AstraDome, 240 au lieu de 360 pour la Pagani, 160 au lieu de 240 pour la C4, la Clio et la Delta, 160 au lieu de 260 pour l'IS 300, 140 au lieu de 220 pour la BMW E36 et la BX) |
 | Distance parcourue | km | miles |
 | Températures affichées en chiffres (C4, Digifiz, Pagani) | °C | °F |
 | Pression du turbo (Sport, Delta, IS 300) | bar | psi (fin d'échelle de la Delta et de l'IS 300 : 18 au lieu de 1,2) |
@@ -266,7 +278,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `porsche-911-996`, `bmw-serie3-e46`, `bmw-serie3-e36`, `volkswagen-golf-mk2-digifiz`, `chevrolet-corvette-c4`, `fiat-500-veglia`, `pagani-huayra`, `renault-clio-2-rs`, `lancia-delta-integrale`, `lexus-is300`, `chrysler-astradome`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `porsche-911-996`, `bmw-serie3-e46`, `bmw-serie3-e36`, `volkswagen-golf-mk2-digifiz`, `chevrolet-corvette-c4`, `fiat-500-veglia`, `pagani-huayra`, `renault-clio-2-rs`, `lancia-delta-integrale`, `lexus-is300`, `chrysler-astradome`, `citroen-bx`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |
