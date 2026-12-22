@@ -1,8 +1,9 @@
 // Aperçu des tableaux de bord sur PC : le code des cadrans (src/dashboards) est compile tel quel avec
 // LVGL, recoit des donnees de conduite fixes, et chaque image 128x64 est enregistree en PPM.
-//   preview <dossier de sortie> [--lang fr] [--units imperial] [id...]  ->  <id>.ppm pour chaque tableau
+//   preview <dossier de sortie> [--lang fr] [--units imperial] [--night] [id...]  ->  <id>.ppm pour chaque tableau
 //   (ou seulement ceux nommes), avec les textes de la langue choisie (anglais par defaut) et dans les unites
-//   choisies (metriques par defaut)
+//   choisies (metriques par defaut). --night : phares allumes, seulement les tableaux qui ont un eclairage de
+//   nuit (Layout::nightMode)
 #include <stdio.h>
 #include <string.h>
 #include <lvgl.h>
@@ -31,7 +32,8 @@ static void flush(lv_display_t* disp, const lv_area_t* area, uint8_t* pixels) {
 }
 
 // En route : 3e a 5600 tr/min, turbo en charge, huile encore tiede, clignotant gauche
-static OutGauge::Data drivingData() {
+// (et feux de route de nuit)
+static OutGauge::Data drivingData(bool night) {
   OutGauge::Data d = {};
   d.gear = 3;
   d.speedKmh = 112;
@@ -42,7 +44,8 @@ static OutGauge::Data drivingData() {
   d.oilTemp = 72;
   d.fuel = 0.62f;
   d.throttle = 0.8f;
-  d.lights = OutGauge::LIGHT_SIGNAL_L | OutGauge::LIGHT_FULLBEAM | OutGauge::LIGHT_TC;
+  d.lights = OutGauge::LIGHT_SIGNAL_L | OutGauge::LIGHT_TC;
+  if (night) d.lights |= OutGauge::LIGHT_FULLBEAM;
   return d;
 }
 
@@ -67,6 +70,7 @@ int main(int argc, char** argv) {
   const char* outDir = argc > 1 ? argv[1] : ".";
   char* ids[64];
   int idCount = 0;
+  bool night = false;
   for (int i = 2; i < argc; i++) {
     if (strcmp(argv[i], "--lang") == 0) {
       if (i + 1 >= argc || !I18n::parse(argv[i + 1], I18n::language)) {
@@ -82,6 +86,10 @@ int main(int argc, char** argv) {
         return 2;
       }
       i++;
+      continue;
+    }
+    if (strcmp(argv[i], "--night") == 0) {
+      night = true;
       continue;
     }
     bool known = false;
@@ -104,9 +112,10 @@ int main(int argc, char** argv) {
   lv_obj_set_style_bg_color(lv_screen_active(), lv_color_black(), 0);
   lv_obj_set_style_bg_opa(lv_screen_active(), LV_OPA_COVER, 0);
 
-  OutGauge::Data data = drivingData();
+  OutGauge::Data data = drivingData(night);
+  Ui::night = OutGauge::headlightsOn(data.lights);  // comme dashboard.cpp
   for (const Layout* layout : LAYOUTS) {
-    if (!wanted(layout, ids, idCount)) continue;
+    if (!wanted(layout, ids, idCount) || (night && !layout->nightMode)) continue;
     lv_obj_clean(lv_screen_active());
     layout->build();
     // Quelques minutes de route a 0,9 s d'intervalle : les compteurs de trajet (Digifiz, C4) avancent

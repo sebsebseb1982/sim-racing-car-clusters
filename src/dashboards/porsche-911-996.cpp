@@ -15,10 +15,14 @@ namespace Porsche911 {
 using namespace Ui;
 
 static const uint32_t NEEDLE = 0xFF3000;
-static const uint32_t RING = 0x404040;  // liseret des cadrans
 static const uint32_t LCD_BG = 0x200C00;
 static const uint32_t LCD_TEXT = 0xFF6A00;
 static const uint32_t BLACK = 0x000000;
+
+// Couleurs de jour et de nuit : la nuit, chiffres blanc chaud, et les liserets s'effacent
+static uint32_t marks() { return dayNight(WHITE, 0xFFC070); }  // graduations et chiffres
+static uint32_t faint() { return dayNight(GREY, 0x705030); }  // unites et icones
+static uint32_t ring() { return dayNight(0x404040, 0x181008); }  // liseret des cadrans
 
 // Un cadran rond ; angles en degres, 0 = 3 heures, sens horaire
 struct Dial {
@@ -60,8 +64,8 @@ static lv_obj_t *speedText, *gearText, *clockText, *waterIcon, *fuelIcon;
 static lv_obj_t *signalLeft, *signalRight, *handbrake, *fullBeam, *lampAbs, *lampTc, *lampBattery, *lampOil;
 
 static lv_obj_t* makeDialScale(const Dial& d, int ticks, int majorEvery) {
-  makeDisc(d.x, d.y, d.size, BLACK, 1, RING);
-  lv_obj_t* s = makeScale(d.x, d.y, d.size, d.start, d.sweep, ticks, majorEvery, d.major, d.minor, WHITE);
+  makeDisc(d.x, d.y, d.size, BLACK, 1, ring());
+  lv_obj_t* s = makeScale(d.x, d.y, d.size, d.start, d.sweep, ticks, majorEvery, d.major, d.minor, marks());
   lv_obj_set_style_pad_radial(s, d.labelPad, LV_PART_INDICATOR);
   lv_scale_set_label_show(s, true);
   return s;
@@ -77,7 +81,7 @@ static void makeGearLcd(const Dial& d) {
   gearText = makeLcdText(d.cx() - 14, 49, 28, fontGearSmall, LV_TEXT_ALIGN_CENTER, "N");
 }
 
-static void makeHub(const Dial& d) { makeDisc(d.cx() - d.hub / 2, d.cy() - d.hub / 2, d.hub, BLACK, 1, RING); }
+static void makeHub(const Dial& d) { makeDisc(d.cx() - d.hub / 2, d.cy() - d.hub / 2, d.hub, BLACK, 1, ring()); }
 
 static void makeSpeedometer(const Dial& d) {
   // 0 a 300 km/h : graduations tous les 10 (grand cadran) ou 25 km/h (petit)
@@ -93,7 +97,7 @@ static void makeSpeedometer(const Dial& d) {
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? (big ? BIG_MPH : SMALL_MPH) : (big ? BIG : SMALL));
   if (big) {
-    makeText(d.cx() - 8, 39, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+    makeText(d.cx() - 8, 39, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, Units::speedUnit());
     makeGearLcd(d);
   }
   speedDial = &d;
@@ -107,7 +111,7 @@ static void makeTach(const Dial& d) {
   tachLabelEvery = d.size == CENTER.size ? 1 : 2;
   tachTop = configureTach(tach, redZone, maxRpm, tachLabels, false, tachLabelEvery);
   if (d.size == CENTER.size) {
-    makeText(d.cx() - 10, 39, 20, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x1000");
+    makeText(d.cx() - 10, 39, 20, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, "x1000");
     makeGearLcd(d);
   }
   tachDial = &d;
@@ -123,22 +127,22 @@ static void pointGauge(Needle& needle, float angle) {
   pointNeedle(needle, (int)lroundf(atan2f(y, x) * 57.29578f));
 }
 
-static void makeGaugeHub(int x, int y) { makeDisc(x - 2, y - 2, 5, BLACK, 1, RING); }
+static void makeGaugeHub(int x, int y) { makeDisc(x - 2, y - 2, 5, BLACK, 1, ring()); }
 
 static void makeTempFuel() {
   const int cx = GAUGES_X + GAUGES_SIZE / 2, cy = GAUGES_Y + GAUGES_SIZE / 2;
-  makeDisc(GAUGES_X, GAUGES_Y, GAUGES_SIZE, BLACK, 1, RING);
-  lv_obj_t* water = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, WATER_START, WATER_SWEEP, 5, 2, 4, 2, WHITE);
+  makeDisc(GAUGES_X, GAUGES_Y, GAUGES_SIZE, BLACK, 1, ring());
+  lv_obj_t* water = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, WATER_START, WATER_SWEEP, 5, 2, 4, 2, marks());
   lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
   lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
   // Repere bleu du froid, comme sur la voiture
   lv_scale_set_section_range(water, addSection(water, BLUE, 0, true), (int)WATER_MIN, (int)WATER_MIN + 5);
   // Echelle tracee de haut en bas (sens horaire) : la reserve est a la fin
-  lv_obj_t* fuel = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, FUEL_EMPTY - FUEL_SWEEP + 360, FUEL_SWEEP, 5, 2, 4, 2, WHITE);
+  lv_obj_t* fuel = makeScale(GAUGES_X, GAUGES_Y, GAUGES_SIZE, FUEL_EMPTY - FUEL_SWEEP + 360, FUEL_SWEEP, 5, 2, 4, 2, marks());
   lv_scale_set_range(fuel, 0, 100);
   lv_scale_set_section_range(fuel, addSection(fuel, RED, 0, true), 100 - (int)(FUEL_LOW * 100), 100);
-  waterIcon = makeText(cx + 4, cy - 14, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
-  fuelIcon = makeText(cx + 4, cy + 11, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
+  waterIcon = makeText(cx + 4, cy - 14, 8, fontIcons, faint(), LV_TEXT_ALIGN_LEFT, "e");
+  fuelIcon = makeText(cx + 4, cy + 11, 8, fontIcons, faint(), LV_TEXT_ALIGN_LEFT, "f");
   makeNeedle(waterNeedle, WATER_PX, WATER_PY, 11, 1, NEEDLE);
   makeNeedle(fuelNeedle, FUEL_PX, FUEL_PY, 14, 1, NEEDLE);
   makeGaugeHub(WATER_PX, WATER_PY);
@@ -212,8 +216,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   }
   setText(clockText, text);
 
-  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : GREY);
-  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GREY);
+  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : faint());
+  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : faint());
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);
@@ -227,8 +231,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Porsche911
 
-const Layout PORSCHE_911 = {"porsche-911-996", {"Porsche 911 996", "Porsche 911 996"}, Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset};
+const Layout PORSCHE_911 = {"porsche-911-996", {"Porsche 911 996", "Porsche 911 996"}, Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset, true};
 const Layout PORSCHE_911_SPEED = {"porsche-911-996-speed", {"Porsche 911 996 (speed in the center)", "Porsche 911 996 (vitesse au centre)"}, Porsche911::buildSpeedCenter,
-                                  Porsche911::render, Porsche911::reset};
+                                  Porsche911::render, Porsche911::reset, true};
 
 }  // namespace Dashboard

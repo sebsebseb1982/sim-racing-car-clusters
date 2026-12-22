@@ -6,7 +6,7 @@ Combinés d'instruments de voiture pour simulateur de course, affichés sur deux
 
 ## Les cadrans
 
-Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)). Elles sont en anglais et en unités métriques, les réglages par défaut. En français, seuls les libellés des jauges changent (ESS, EAU, HUI au lieu de FUEL, H2O ou TEMP, OIL). En unités impériales, les échelles des compteurs sont graduées en mph et les vitesses, distances, températures et pression du turbo sont converties (voir [Unités](#unités)). Les données sont les mêmes pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche, feux de route et antipatinage allumés.
+Les images ci-dessous sont produites par le code des cadrans lui-même, compilé sur PC (voir [Générer les aperçus](#générer-les-aperçus)). Elles sont en anglais et en unités métriques, les réglages par défaut. En français, seuls les libellés des jauges changent (ESS, EAU, HUI au lieu de FUEL, H2O ou TEMP, OIL). En unités impériales, les échelles des compteurs sont graduées en mph et les vitesses, distances, températures et pression du turbo sont converties (voir [Unités](#unités)). Les données sont les mêmes pour tous : 3e rapport, 112 km/h, 5 600 tr/min, turbo à 0,8 bar, eau à 92 °C, huile encore tiède à 72 °C, 62 % d'essence, clignotant gauche et antipatinage allumés. Les combinés éclairés de nuit ont une seconde image, feux de route allumés (voir [Éclairage de nuit](#éclairage-de-nuit)).
 
 ### Sport
 
@@ -22,6 +22,8 @@ Un compte-tours à aiguille sur la dalle de gauche, avec le rapport engagé en g
 
 ![Porsche 911 996](docs/porsche-911-996.png)
 
+![Porsche 911 996, de nuit](docs/porsche-911-996-night.png)
+
 Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent, le grand au centre et devant, avec des aiguilles orange.
 
 - **à gauche**, le compteur de vitesse, et dessous un écran LCD orange avec la vitesse en chiffres ;
@@ -32,11 +34,15 @@ Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent,
 
 ![Porsche 911 996 (vitesse au centre)](docs/porsche-911-996-speed.png)
 
+![Porsche 911 996 (vitesse au centre), de nuit](docs/porsche-911-996-speed-night.png)
+
 Le même tableau avec les deux grands cadrans échangés : la vitesse au centre, le régime à gauche.
 
 ### BMW E46
 
 ![BMW E46](docs/bmw-serie3-e46.png)
+
+![BMW E46, de nuit](docs/bmw-serie3-e46-night.png)
 
 Inspiré du combiné des E46, avec la zone rouge variable et la température d'huile de la M3 : sur une planche grise, deux grands cadrans noirs cerclés de chrome et coupés à plat en bas, et deux petits dans les coins du bas (essence à gauche, eau à droite). Sous les grands cadrans, un LCD rouge montre le rapport et la vitesse, entre les voyants de batterie et d'huile. Les autres voyants sont dans la petite fenêtre du haut (feux de route, frein à main), dans les coins (ABS, TC) et au-dessus des petits cadrans (clignotants).
 
@@ -45,6 +51,8 @@ Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **z
 ### BMW E36
 
 ![BMW E36](docs/bmw-serie3-e36.png)
+
+![BMW E36, de nuit](docs/bmw-serie3-e36-night.png)
 
 Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à aiguilles à la place du compte-tours : sur une planche grise, deux grands cadrans noirs, deux petits plus bas dans les coins, graduations, chiffres et aiguilles blancs.
 
@@ -79,6 +87,8 @@ Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : la vitesse 
 
 ![Fiat 500 (Veglia)](docs/fiat-500-veglia.png)
 
+![Fiat 500 (Veglia), de nuit](docs/fiat-500-veglia-night.png)
+
 Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les voitures anciennes : un seul compteur rond au centre, sans compte-tours, rapport ni jauges.
 
 - la vitesse à aiguille, de 0 à 120 km/h ; au-delà, l'aiguille reste en butée. Les trois points rouges reprennent les repères I, II et III de la voiture (les rapports) ;
@@ -102,6 +112,8 @@ Inspiré du combiné de la Pagani Huayra : deux grands cadrans cerclés de chrom
 
 ![Renault Clio 2 RS](docs/renault-clio-2-rs.png)
 
+![Renault Clio 2 RS, de nuit](docs/renault-clio-2-rs-night.png)
+
 Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau argent, avec des aiguilles rouges qui partent de 7 heures.
 
 - **à gauche**, le compte-tours, en centaines de tr/min (chiffres 20, 40, 60, 80 : un sur deux, faute de place), avec sa zone rouge en graduations et chiffres rouges ;
@@ -112,6 +124,8 @@ Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau 
 ### Lancia Delta Integrale
 
 ![Lancia Delta Integrale](docs/lancia-delta-integrale.png)
+
+![Lancia Delta Integrale, de nuit](docs/lancia-delta-integrale-night.png)
 
 Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche grise, des cadrans noirs, et des graduations, chiffres et aiguilles jaunes.
 
@@ -124,6 +138,8 @@ Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche gris
 ### Lexus IS 300
 
 ![Lexus IS 300](docs/lexus-is300.png)
+
+![Lexus IS 300, de nuit](docs/lexus-is300-night.png)
 
 Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent, des cadrans anthracite et des aiguilles rouges (blanches dans les petits cadrans), avec un grand compteur qui passe devant les deux autres cadrans.
 
@@ -149,6 +165,8 @@ Inspiré de l'AstraDome, le combiné en forme de bulle des Chrysler de 1960 à 1
 
 ![Citroën BX](docs/citroen-bx.png)
 
+![Citroën BX, de nuit](docs/citroen-bx-night.png)
+
 Inspiré du combiné Veglia de la Citroën BX : des panneaux noirs juxtaposés, marqués de fins repères en croix, des graduations et chiffres blancs, et des aiguilles orange sur de gros moyeux.
 
 - **à gauche**, l'huile en haut et l'essence en bas, avec leur zone rouge. L'icône passe au rouge en surchauffe ou en réserve. Le jeu ne transmet pas le niveau d'huile, que montre la jauge de la voiture : elle indique sa température ;
@@ -162,6 +180,26 @@ Inspiré du combiné Veglia de la Citroën BX : des panneaux noirs juxtaposés, 
 - **Voyants** : clignotants, feux de route, frein à main, ABS, antipatinage (TC), batterie et huile. Éteints, ils restent visibles en gris très sombre. La Fiat 500 n'a que les siens (voir plus haut).
 - **Échelle du compte-tours** : le jeu ne transmet pas le régime maximal du moteur. L'échelle part de 7 000 tr/min et s'agrandit dès que le moteur dépasse ce régime. La zone rouge commence à 90 % du régime le plus haut atteint. L'échelle revient à sa valeur de départ à la fin de la partie.
 - **Alertes** : eau à 110 °C ou plus, huile à 130 °C ou plus, essence sous 10 % (sur la Fiat 500, refroidie par air comme l'originale : huile et essence seulement).
+
+### Éclairage de nuit
+
+Dès que les phares sont allumés, les combinés à fond imprimé changent de couleurs, comme sur la voiture : graduations et chiffres prennent la teinte de l'éclairage, tandis que les surfaces claires (chrome, argent, planche) s'assombrissent. Les voyants, les alertes et les zones rouges gardent leurs couleurs.
+
+| Combiné | Éclairage |
+| --- | --- |
+| BMW E46 et E36 | orange |
+| Renault Clio 2 RS | orange |
+| Porsche 911 996 (les deux) | blanc chaud |
+| Lexus IS 300 | blanc froid, LCD vert plus lumineux |
+| Lancia Delta Integrale | jaune-vert |
+| Citroën BX | vert |
+| Fiat 500 | lueur jaune chaud sur le fond crème |
+
+L'orange des BMW et de la Clio est celui des voitures. Les autres teintes sont des choix plausibles, faute de source fiable : elles se règlent en tête du fichier de chaque cadran (`dayNight(jour, nuit)`).
+
+Le Sport, le Digifiz, la Corvette C4 et la Pagani ne changent pas : leur affichage est toujours lumineux. L'AstraDome non plus : il est déjà dessiné de nuit.
+
+**Feux de croisement : un mod est nécessaire.** BeamNG.drive ne transmet que les feux de route. Sans mod, l'éclairage de nuit ne s'allume donc qu'avec eux. Le petit mod [tools/beamng-mod/car-cluster-lights](tools/beamng-mod/car-cluster-lights/) ajoute les feux de croisement au paquet envoyé par le jeu, sans remplacer aucun de ses fichiers. Pour l'installer, copier le dossier `car-cluster-lights` dans `mods/unpacked/` du dossier utilisateur du jeu (sous Windows : `%LOCALAPPDATA%\BeamNG\BeamNG.drive\current\mods\unpacked\`, à créer s'il n'existe pas), puis relancer le jeu.
 
 ## Comment ça fonctionne
 
@@ -239,7 +277,7 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
    pio run -e ota -t upload
    ```
    La carte s'annonce sous le nom `sim-racing-car-clusters.local`. Si ce nom ne répond pas, ajouter `--upload-port` suivi de l'adresse IP affichée au démarrage.
-4. Dans BeamNG.drive, activer **OutGauge** dans les options du jeu et y saisir l'adresse IP de la carte et le port **4444**. L'écran d'attente de la carte affiche les deux.
+4. Dans BeamNG.drive, activer **OutGauge** dans les options du jeu et y saisir l'adresse IP de la carte et le port **4444**. L'écran d'attente de la carte affiche les deux. Pour que les cadrans s'éclairent aussi avec les feux de croisement, installer le mod (voir [Éclairage de nuit](#éclairage-de-nuit)).
 5. Pour changer de cadran, de luminosité, de langue, d'unités ou de réglage de l'heure, ouvrir `http://<adresse IP de la carte>/` (ou `http://sim-racing-car-clusters.local/`) depuis un téléphone ou un PC du même réseau.
 
 ## Ajouter un cadran
@@ -247,7 +285,8 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
 1. Créer un fichier dans [src/dashboards/](src/dashboards/) sur le modèle des autres. Il définit une `Layout` avec :
    - un identifiant, enregistré en flash (ne plus le changer ensuite) ;
    - le nom affiché sur la page web, en anglais puis en français : `{"Sport", "Sport"}` ;
-   - trois fonctions : `build()` crée les objets LVGL, `render()` les met à jour à chaque paquet, `reset()` est appelée en fin de partie.
+   - trois fonctions : `build()` crée les objets LVGL, `render()` les met à jour à chaque paquet, `reset()` est appelée en fin de partie ;
+   - `true` en dernier si le cadran a un éclairage de nuit. Ses couleurs s'écrivent alors `dayNight(jour, nuit)`, et il est recréé quand les phares s'allument ou s'éteignent.
    Les textes qui changent selon la langue s'écrivent `I18n::tr("OIL", "HUI")`. Les valeurs reçues du jeu sont métriques : les convertir avec `Units::speed()`, `Units::temperature()`… avant de les afficher, et prévoir l'échelle du compteur dans les deux unités.
 2. La déclarer dans [src/dashboards/ui.h](src/dashboards/ui.h) et l'ajouter à la liste `LAYOUTS` du même fichier. L'ordre de cette liste est celui de la page web, et le premier cadran est affiché par défaut. La carte et l'aperçu sur PC utilisent tous les deux cette liste.
 3. Générer son aperçu (voir ci-dessous) et lui ajouter une section dans ce README.
@@ -258,7 +297,7 @@ Le projet se compile avec [PlatformIO](https://platformio.org).
 
 Les images de ce README sont produites par [tools/preview/](tools/preview/). Ce petit programme compile les fichiers de `src/dashboards/` tels quels avec LVGL sur PC, leur envoie des données de conduite fixes, puis enregistre chaque image 128×64 en PNG avec un rendu « LED ».
 
-Les images de `docs/` sont en anglais et en unités métriques. Le même script écrit aussi [src/web-previews.h](src/web-previews.h) : les images à leur taille réelle (128×64, en palette, environ 2 Ko chacune), embarquées dans le firmware et servies par la page web. Il y ajoute les versions en français et en unités impériales, quand elles diffèrent de l'image que la page montrerait sinon. Ce fichier contient toujours tous les cadrans, même quand on n'en demande que quelques-uns. Après avoir ajouté ou modifié un cadran, relancer le script puis recompiler : un cadran sans aperçu apparaît sur la page avec son nom seul.
+Les images de `docs/` sont en anglais et en unités métriques ; `<identifiant>-night.png` montre l'éclairage de nuit des cadrans qui en ont un. Le même script écrit aussi [src/web-previews.h](src/web-previews.h) : les images à leur taille réelle (128×64, en palette, environ 2 Ko chacune), embarquées dans le firmware et servies par la page web. Il y ajoute les versions en français et en unités impériales, quand elles diffèrent de l'image que la page montrerait sinon. Ce fichier contient toujours tous les cadrans, même quand on n'en demande que quelques-uns. Après avoir ajouté ou modifié un cadran, relancer le script puis recompiler : un cadran sans aperçu apparaît sur la page avec son nom seul.
 
 ```
 pio pkg install                            # une fois : télécharge LVGL et Adafruit GFX
@@ -288,3 +327,4 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/wifi-ota.cpp](src/wifi-ota.cpp) | Connexion WiFi, mises à jour par le réseau, démarrage de l'heure NTP |
 | [include/lv_conf.h](include/lv_conf.h) | Configuration de LVGL |
 | [tools/preview/](tools/preview/) | Aperçus des cadrans sur PC |
+| [tools/beamng-mod/](tools/beamng-mod/) | Mod BeamNG.drive : ajoute les feux de croisement à la télémétrie |

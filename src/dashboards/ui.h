@@ -16,6 +16,7 @@ struct Layout {
   void (*build)();
   void (*render)(const OutGauge::Data& data, uint32_t nowMs);
   void (*reset)();   // fin de partie : oublie le regime maximal
+  bool nightMode = false;  // les couleurs changent avec Ui::night : le tableau est recree quand il change
 };
 
 extern const Layout SPORT;              // sport.cpp
@@ -53,6 +54,12 @@ static const uint32_t AMBER = 0xFF8000;
 static const uint32_t GREEN = 0x00FF00;
 static const uint32_t BLUE = 0x0050FF;
 static const uint32_t CYAN = 0x00A0FF;
+
+// Eclairage de nuit : vrai quand les phares sont allumes. A changer avant build(), jamais entre build() et
+// render() : seuls les tableaux dont nightMode est vrai en tiennent compte
+extern bool night;
+// Couleur selon l'eclairage
+inline uint32_t dayNight(uint32_t day, uint32_t dark) { return night ? dark : day; }
 
 // OutGauge ne transmet pas le regime maximal du moteur : on part de cette valeur,
 // relevee si le moteur la depasse

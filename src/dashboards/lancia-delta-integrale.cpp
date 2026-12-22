@@ -15,13 +15,17 @@ namespace Dashboard {
 namespace Delta {
 using namespace Ui;
 
-static const uint32_t PANEL = 0x242C30;  // gris un peu bleu
 static const uint32_t FACE = 0x000000;
-static const uint32_t RING = 0x505050;
-static const uint32_t YELLOW = 0xE0B000;  // graduations et chiffres
-static const uint32_t NEEDLE = 0xFFFF50;  // plus clair que les chiffres, pour s'en detacher
-static const uint32_t HUB = 0x303030;
 static const uint32_t DRUM = 0x202020, DRUM_TENTH = 0xA01818;
+
+// Couleurs de jour et de nuit : la nuit, l'eclairage tire le jaune vers le vert, la planche s'assombrit
+static uint32_t white() { return dayNight(WHITE, 0xC0D080); }  // totaliseur et rapport
+static uint32_t faint() { return dayNight(GREY, 0x486010); }  // unites et icones des voyants eteints
+static uint32_t marks() { return dayNight(0xE0B000, 0x90C000); }  // graduations et chiffres
+static uint32_t needleColor() { return dayNight(0xFFFF50, 0xF0FF40); }  // plus clair que les chiffres, pour s'en detacher
+static uint32_t panelColor() { return dayNight(0x242C30, 0x080C08); }  // gris un peu bleu
+static uint32_t ring() { return dayNight(0x505050, 0x182010); }
+static uint32_t hub() { return dayNight(0x303030, 0x101810); }
 
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int BIG_SIZE = 47, BIG_Y = 1;
@@ -61,11 +65,11 @@ static Lamp fullBeam, lampBattery, lampOil, handbrake, lampAbs, lampTc;
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 0, 0); }
+static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, hub(), 0, 0); }
 
 static lv_obj_t* makeBigDial(int x, int start, int ticks, int majorEvery, int labelPad) {
-  makeDisc(x, BIG_Y, BIG_SIZE, FACE, 1, RING);
-  lv_obj_t* s = makeScale(x + 1, BIG_Y + 1, BIG_SIZE - 2, start, BIG_SWEEP, ticks, majorEvery, 3, 2, YELLOW);
+  makeDisc(x, BIG_Y, BIG_SIZE, FACE, 1, ring());
+  lv_obj_t* s = makeScale(x + 1, BIG_Y + 1, BIG_SIZE - 2, start, BIG_SWEEP, ticks, majorEvery, 3, 2, marks());
   lv_obj_set_style_pad_radial(s, labelPad, LV_PART_INDICATOR);
   lv_scale_set_label_show(s, true);
   return s;
@@ -82,15 +86,15 @@ static void makeSpeedometer() {
   lv_obj_t* s = makeBigDial(SPEEDO_X, SPEEDO_START, speedMax / 10 + 1, 4, -11);
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
-  makeText(cx - 7, cy - 8, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(cx - 7, cy - 8, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Totaliseur a tambours, dans le quart sans echelle
   makeBox(cx - 20, cy + 5, 17, 7, DRUM);
   makeBox(cx - 3, cy + 5, 5, 7, DRUM_TENTH);
-  odoText = makeText(cx - 19, cy + 6, 16, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0000");
-  odoTenth = makeText(cx - 2, cy + 6, 4, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0");
+  odoText = makeText(cx - 19, cy + 6, 16, fontTiny, white(), LV_TEXT_ALIGN_LEFT, "0000");
+  odoTenth = makeText(cx - 2, cy + 6, 4, fontTiny, white(), LV_TEXT_ALIGN_LEFT, "0");
 
-  makeNeedle(speedNeedle, cx, cy, 19, 2, NEEDLE);
+  makeNeedle(speedNeedle, cx, cy, 19, 2, needleColor());
   makeHub(cx, cy, 7);
 }
 
@@ -104,9 +108,9 @@ static void makeTach() {
   tach = makeBigDial(TACH_X, TACH_START, 19, 2, -11);
   redZone = addSection(tach, RED, 0, true);
   configure();
-  makeText(cx - 7, cy + 5, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x100");
-  gearText = makeText(cx + 4, cy - 16, 14, fontGearSmall, WHITE, LV_TEXT_ALIGN_CENTER, "N");
-  makeNeedle(rpmNeedle, cx, cy, 19, 2, NEEDLE);
+  makeText(cx - 7, cy + 5, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, "x100");
+  gearText = makeText(cx + 4, cy - 16, 14, fontGearSmall, white(), LV_TEXT_ALIGN_CENTER, "N");
+  makeNeedle(rpmNeedle, cx, cy, 19, 2, needleColor());
   makeHub(cx, cy, 7);
 }
 
@@ -115,22 +119,22 @@ static void makeBoost() {
   const int radius = 13;
   bool psi = Units::imperial();
   boostMax = psi ? 18 : 1.2f;
-  makeDisc(BOOST_X, BOOST_Y, BOOST_SIZE, FACE, 1, RING);
-  makeScale(cx - radius, cy - radius, 2 * radius + 1, GAUGE_START, GAUGE_SWEEP, 7, 3, 4, 2, YELLOW);
-  makeText(cx - 11, cy - 2, 4, fontTiny, YELLOW, LV_TEXT_ALIGN_LEFT, "0");
-  makeText(cx + 4, cy - 2, 10, fontTiny, YELLOW, LV_TEXT_ALIGN_LEFT, psi ? "18" : "1.2");
-  makeText(cx - 5, cy + 5, 12, fontTiny, GREY, LV_TEXT_ALIGN_LEFT, Units::pressureUnit());
-  makeNeedle(boostNeedle, cx, cy, 11, 1, NEEDLE);
+  makeDisc(BOOST_X, BOOST_Y, BOOST_SIZE, FACE, 1, ring());
+  makeScale(cx - radius, cy - radius, 2 * radius + 1, GAUGE_START, GAUGE_SWEEP, 7, 3, 4, 2, marks());
+  makeText(cx - 11, cy - 2, 4, fontTiny, marks(), LV_TEXT_ALIGN_LEFT, "0");
+  makeText(cx + 4, cy - 2, 10, fontTiny, marks(), LV_TEXT_ALIGN_LEFT, psi ? "18" : "1.2");
+  makeText(cx - 5, cy + 5, 12, fontTiny, faint(), LV_TEXT_ALIGN_LEFT, Units::pressureUnit());
+  makeNeedle(boostNeedle, cx, cy, 11, 1, needleColor());
   makeHub(cx, cy, 3);
 }
 
 // Petit cadran : arc en haut, aiguille depuis le centre, icone dessous
 static lv_obj_t* makeSmallDial(int x, Needle& needle, lv_obj_t*& icon, int iconX, const char* symbol) {
   const int cx = x + SMALL_SIZE / 2, cy = SMALL_Y + SMALL_SIZE / 2;
-  makeDisc(x, SMALL_Y, SMALL_SIZE, FACE, 1, RING);
-  lv_obj_t* s = makeScale(x + 1, SMALL_Y + 1, SMALL_SIZE - 2, GAUGE_START, GAUGE_SWEEP, 5, 2, 3, 2, YELLOW);
-  icon = makeText(cx + iconX, cy + 2, 8, fontIcons, YELLOW, LV_TEXT_ALIGN_LEFT, symbol);
-  makeNeedle(needle, cx, cy, 8, 1, NEEDLE);
+  makeDisc(x, SMALL_Y, SMALL_SIZE, FACE, 1, ring());
+  lv_obj_t* s = makeScale(x + 1, SMALL_Y + 1, SMALL_SIZE - 2, GAUGE_START, GAUGE_SWEEP, 5, 2, 3, 2, marks());
+  icon = makeText(cx + iconX, cy + 2, 8, fontIcons, marks(), LV_TEXT_ALIGN_LEFT, symbol);
+  makeNeedle(needle, cx, cy, 8, 1, needleColor());
   makeHub(cx, cy, 3);
   return s;
 }
@@ -151,13 +155,13 @@ static void makeLamp(Lamp& lamp, int x, int y, uint32_t on, uint32_t off, const 
   lamp.on = on;
   lamp.off = off;
   lamp.disc = makeDot(x, y, LAMP_SIZE, off);
-  lamp.icon = makeText(x + (LAMP_SIZE - w + 1) / 2, y + (LAMP_SIZE - font.line_height) / 2, w, font, GREY,
+  lamp.icon = makeText(x + (LAMP_SIZE - w + 1) / 2, y + (LAMP_SIZE - font.line_height) / 2, w, font, faint(),
                        LV_TEXT_ALIGN_LEFT, symbol);
 }
 
 static void setLamp(Lamp& lamp, bool lit) {
   setFill(lamp.disc, lit ? lamp.on : lamp.off);
-  setTextColor(lamp.icon, lit ? 0x000000 : GREY);
+  setTextColor(lamp.icon, lit ? 0x000000 : faint());
 }
 
 static void makeLamps() {
@@ -176,7 +180,7 @@ static void makeLamps() {
 }
 
 static void build() {
-  makeBox(0, 0, 128, 64, PANEL);
+  makeBox(0, 0, 128, 64, panelColor());
   makeSpeedometer();
   makeTach();
   makeBoost();
@@ -220,12 +224,12 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   if (strlen(text) > 1) strcpy(text, "+");  // camions : pas la place pour deux chiffres
   setText(gearText, text);
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
-  setTextColor(gearText, shift || d.gear < 0 ? RED : WHITE);
+  setTextColor(gearText, shift || d.gear < 0 ? RED : white());
 
   bool oilHot = d.oilTemp >= OIL_HOT;
-  setTextColor(oilIcon, oilHot ? RED : YELLOW);
-  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? RED : YELLOW);
-  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : YELLOW);
+  setTextColor(oilIcon, oilHot ? RED : marks());
+  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? RED : marks());
+  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : marks());
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : FACE);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : FACE);
@@ -239,6 +243,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Delta
 
-const Layout DELTA = {"lancia-delta-integrale", {"Lancia Delta Integrale", "Lancia Delta Integrale"}, Delta::build, Delta::render, Delta::reset};
+const Layout DELTA = {"lancia-delta-integrale", {"Lancia Delta Integrale", "Lancia Delta Integrale"}, Delta::build, Delta::render, Delta::reset, true};
 
 }  // namespace Dashboard

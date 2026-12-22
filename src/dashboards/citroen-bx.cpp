@@ -15,13 +15,17 @@ namespace Dashboard {
 namespace Bx {
 using namespace Ui;
 
-static const uint32_t SEAM = 0x383838;    // joints entre les panneaux
-static const uint32_t CROSS = 0x404040;   // reperes en croix
-static const uint32_t FRAME = 0x404040;   // cadres des voyants
-static const uint32_t MINOR = 0x909090;   // petites graduations
 static const uint32_t NEEDLE = 0xFF6800;
-static const uint32_t HUB = 0x303030;
 static const uint32_t DRUM = 0x282828, DRUM_TENTH = 0xA01818;
+
+// Couleurs de jour et de nuit : la nuit, graduations, chiffres et reperes eclaires en vert
+static uint32_t marks() { return dayNight(WHITE, 0x40FF60); }  // graduations et chiffres
+static uint32_t faint() { return dayNight(GREY, 0x186828); }  // unites
+static uint32_t minor() { return dayNight(0x909090, 0x20A038); }  // petites graduations
+static uint32_t seam() { return dayNight(0x383838, 0x101010); }  // joints entre les panneaux
+static uint32_t cross() { return dayNight(0x404040, 0x103818); }  // reperes en croix
+static uint32_t frame() { return dayNight(0x404040, 0x103818); }  // cadres des voyants
+static uint32_t hub() { return dayNight(0x303030, 0x181818); }
 
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int CY = 32;
@@ -56,34 +60,34 @@ static lv_obj_t *lampAbs, *lampTc, *lampWater;
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 0, 0); }
+static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, hub(), 0, 0); }
 
 // Cadre d'un pixel aux coins coupes
 static void addFrame(int x, int y, int w, int h) {
-  Segments::add(x + 1, y, w - 2, 1, FRAME);
-  Segments::add(x + 1, y + h - 1, w - 2, 1, FRAME);
-  Segments::add(x, y + 1, 1, h - 2, FRAME);
-  Segments::add(x + w - 1, y + 1, 1, h - 2, FRAME);
+  Segments::add(x + 1, y, w - 2, 1, frame());
+  Segments::add(x + 1, y + h - 1, w - 2, 1, frame());
+  Segments::add(x, y + 1, 1, h - 2, frame());
+  Segments::add(x + w - 1, y + 1, 1, h - 2, frame());
 }
 
 // Joints et reperes en croix : des segments, bien plus legers en RAM que des objets LVGL
 static void addPanels() {
   Segments::begin();
-  Segments::add(SEAM_LEFT, 0, 1, 64, SEAM);
-  Segments::add(SEAM_RIGHT, 0, 1, 64, SEAM);
+  Segments::add(SEAM_LEFT, 0, 1, 64, seam());
+  Segments::add(SEAM_RIGHT, 0, 1, 64, seam());
   static const int DIALS[] = {SPEEDO_CX, TACH_CX};
   for (int cx : DIALS) {
-    Segments::add(cx, 1, 1, CY - DIAL_R - 3, CROSS);
-    Segments::add(cx - 9, CY, 19, 1, CROSS);
+    Segments::add(cx, 1, 1, CY - DIAL_R - 3, cross());
+    Segments::add(cx - 9, CY, 19, 1, cross());
   }
-  Segments::add(1, 31, 13, 1, CROSS);
-  Segments::add(RIGHT_X + 1, 31, 13, 1, CROSS);
-  Segments::add(RIGHT_X + 7, 25, 1, 13, CROSS);
+  Segments::add(1, 31, 13, 1, cross());
+  Segments::add(RIGHT_X + 1, 31, 13, 1, cross());
+  Segments::add(RIGHT_X + 7, 25, 1, 13, cross());
 }
 
 static lv_obj_t* makeDial(int cx, int start, int sweep, int ticks, int labelPad) {
-  lv_obj_t* s = makeScale(cx - DIAL_R, CY - DIAL_R, 2 * DIAL_R + 1, start, sweep, ticks, 2, 4, 2, WHITE);
-  lv_obj_set_style_line_color(s, lv_color_hex(MINOR), LV_PART_ITEMS);
+  lv_obj_t* s = makeScale(cx - DIAL_R, CY - DIAL_R, 2 * DIAL_R + 1, start, sweep, ticks, 2, 4, 2, marks());
+  lv_obj_set_style_line_color(s, lv_color_hex(minor()), LV_PART_ITEMS);
   lv_obj_set_style_pad_radial(s, labelPad, LV_PART_INDICATOR);
   lv_scale_set_label_show(s, true);
   return s;
@@ -98,13 +102,13 @@ static void makeSpeedometer() {
   lv_obj_t* s = makeDial(SPEEDO_CX, SPEEDO_START, SPEEDO_SWEEP, speedMax / 10 + 1, -10);
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
-  makeText(SPEEDO_CX - 7, 57, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(SPEEDO_CX - 7, 57, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Totaliseur a tambours, a la place du compteur journalier de la voiture
   makeBox(SPEEDO_CX - 11, CY + 9, 17, 7, DRUM);
   makeBox(SPEEDO_CX + 6, CY + 9, 5, 7, DRUM_TENTH);
-  odoText = makeText(SPEEDO_CX - 10, CY + 10, 16, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0000");
-  odoTenth = makeText(SPEEDO_CX + 7, CY + 10, 4, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0");
+  odoText = makeText(SPEEDO_CX - 10, CY + 10, 16, fontTiny, marks(), LV_TEXT_ALIGN_LEFT, "0000");
+  odoTenth = makeText(SPEEDO_CX + 7, CY + 10, 4, fontTiny, marks(), LV_TEXT_ALIGN_LEFT, "0");
 
   makeNeedle(speedNeedle, SPEEDO_CX, CY, 19, 2, NEEDLE);
   makeHub(SPEEDO_CX, CY, 9);
@@ -119,31 +123,31 @@ static void makeTach() {
   tach = makeDial(TACH_CX, TACH_START, TACH_SWEEP, 15, -10);
   redZone = addSection(tach, RED, 3, false);  // bande rouge, sous les graduations blanches
   configure();
-  gearLabel = makeText(TACH_CX - 8, CY + 9, 17, fontGearSmall, WHITE, LV_TEXT_ALIGN_CENTER, "N");
-  makeText(TACH_CX - 15, 57, 32, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, I18n::tr("rpmx100", "trx100"));
+  gearLabel = makeText(TACH_CX - 8, CY + 9, 17, fontGearSmall, marks(), LV_TEXT_ALIGN_CENTER, "N");
+  makeText(TACH_CX - 15, 57, 32, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, I18n::tr("rpmx100", "trx100"));
   makeNeedle(rpmNeedle, TACH_CX, CY, 19, 2, NEEDLE);
   makeHub(TACH_CX, CY, 9);
 }
 
 // Petite jauge : arc au-dessus du pivot
 static lv_obj_t* makeGauge(int cy, Needle& needle) {
-  lv_obj_t* s = makeScale(GAUGE_CX - GAUGE_R, cy - GAUGE_R, 2 * GAUGE_R + 1, GAUGE_START, GAUGE_SWEEP, 5, 2, 4, 2, WHITE);
+  lv_obj_t* s = makeScale(GAUGE_CX - GAUGE_R, cy - GAUGE_R, 2 * GAUGE_R + 1, GAUGE_START, GAUGE_SWEEP, 5, 2, 4, 2, marks());
   lv_obj_set_style_arc_width(s, 1, LV_PART_MAIN);
-  lv_obj_set_style_arc_color(s, lv_color_hex(MINOR), LV_PART_MAIN);
+  lv_obj_set_style_arc_color(s, lv_color_hex(minor()), LV_PART_MAIN);
   makeNeedle(needle, GAUGE_CX, cy, 9, 1, NEEDLE);
   makeHub(GAUGE_CX, cy, 5);
   return s;
 }
 
 static void makeGauges() {
-  oilIcon = makeText(GAUGE_CX - 4, 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "h");
+  oilIcon = makeText(GAUGE_CX - 4, 3, 8, fontIcons, marks(), LV_TEXT_ALIGN_LEFT, "h");
   lv_obj_t* oil = makeGauge(OIL_CY, oilNeedle);
   lv_scale_set_range(oil, (int)OIL_MIN, (int)OIL_MAX);
   lv_scale_set_section_range(oil, addSection(oil, RED, 3, true), (int)OIL_HOT, (int)OIL_MAX);
   lv_obj_t* fuel = makeGauge(FUEL_CY, fuelNeedle);
   lv_scale_set_range(fuel, 0, 100);
   lv_scale_set_section_range(fuel, addSection(fuel, RED, 3, true), 0, (int)(FUEL_LOW * 100));
-  fuelIcon = makeText(GAUGE_CX - 2, 54, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "f");
+  fuelIcon = makeText(GAUGE_CX - 2, 54, 8, fontIcons, marks(), LV_TEXT_ALIGN_LEFT, "f");
 }
 
 static lv_obj_t* makeColumnLamp(int row, const char* symbol) {
@@ -208,11 +212,11 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   if (strlen(text) > 1) strcpy(text, "+");  // camions : pas la place pour deux chiffres
   setText(gearLabel, text);
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
-  setTextColor(gearLabel, shift || d.gear < 0 ? RED : WHITE);
+  setTextColor(gearLabel, shift || d.gear < 0 ? RED : marks());
 
   bool oilHot = d.oilTemp >= OIL_HOT, fuelLow = d.fuel < FUEL_LOW;
-  setTextColor(oilIcon, oilHot ? RED : WHITE);
-  setTextColor(fuelIcon, fuelLow ? RED : WHITE);
+  setTextColor(oilIcon, oilHot ? RED : marks());
+  setTextColor(fuelIcon, fuelLow ? RED : marks());
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : OFF);
@@ -228,6 +232,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Bx
 
-const Layout CITROEN_BX = {"citroen-bx", {"Citroën BX", "Citroën BX"}, Bx::build, Bx::render, Bx::reset};
+const Layout CITROEN_BX = {"citroen-bx", {"Citroën BX", "Citroën BX"}, Bx::build, Bx::render, Bx::reset, true};
 
 }  // namespace Dashboard

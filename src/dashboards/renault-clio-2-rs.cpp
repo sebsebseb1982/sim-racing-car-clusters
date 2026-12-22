@@ -11,15 +11,19 @@ namespace Dashboard {
 namespace Clio {
 using namespace Ui;
 
-static const uint32_t FACE = 0x080808;
-static const uint32_t SILVER = 0x909090;
-static const uint32_t PLATE = 0x505048;  // plaque argent autour du pave de voyants, moins lumineuse que les anneaux
-static const uint32_t PANEL = 0x181818;  // panneau sombre de l'essence et de l'eau
 static const uint32_t NEEDLE = 0xFF1800;
 static const uint32_t HUB = 0x000000;
-static const uint32_t HUB_RING = 0x404040;
 static const uint32_t LCD_BG = 0x1C1000;
 static const uint32_t LCD_TEXT = 0xFFA000;
+
+// Couleurs de jour et de nuit : la nuit, chiffres eclaires en orange, l'argent et le gris s'assombrissent
+static uint32_t marks() { return dayNight(WHITE, 0xFF8000); }  // graduations et chiffres
+static uint32_t faint() { return dayNight(GREY, 0x804000); }  // unites
+static uint32_t face() { return dayNight(0x080808, 0x000000); }
+static uint32_t silver() { return dayNight(0x909090, 0x282420); }
+static uint32_t plate() { return dayNight(0x505048, 0x181614); }  // plaque argent autour du pave de voyants, moins lumineuse que les anneaux
+static uint32_t panelColor() { return dayNight(0x181818, 0x080808); }  // panneau sombre de l'essence et de l'eau
+static uint32_t hubRing() { return dayNight(0x404040, 0x282420); }
 
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int DIAL_SIZE = 50, DIAL_Y = 7, RING = 3;
@@ -49,14 +53,14 @@ static lv_obj_t *lampStop, *signalLeft, *signalRight, *lampFuel, *fullBeam, *lam
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 1, HUB_RING); }
+static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 1, hubRing()); }
 
 // Cadran noir dans son anneau argent ; renvoie l'echelle, posee a l'interieur de l'anneau.
 // labelPad : ecart des chiffres (pad_radial LVGL), plus negatif = plus pres des graduations
 static lv_obj_t* makeDial(int x, int ticks, int majorEvery, int labelPad) {
-  makeDisc(x, DIAL_Y, DIAL_SIZE, FACE, RING, SILVER);
+  makeDisc(x, DIAL_Y, DIAL_SIZE, face(), RING, silver());
   const int size = DIAL_SIZE - 2 * RING;
-  lv_obj_t* s = makeScale(x + RING, DIAL_Y + RING, size, DIAL_START, DIAL_SWEEP, ticks, majorEvery, 4, 2, WHITE);
+  lv_obj_t* s = makeScale(x + RING, DIAL_Y + RING, size, DIAL_START, DIAL_SWEEP, ticks, majorEvery, 4, 2, marks());
   lv_obj_set_style_pad_radial(s, labelPad, LV_PART_INDICATOR);
   lv_scale_set_label_show(s, true);
   return s;
@@ -70,7 +74,7 @@ static void makeTach() {
   tach = makeDial(TACH_X, 17, 2, -12);
   redZone = addSection(tach, RED, 0, true);  // graduations et chiffres rouges, sans arc
   configure();
-  makeText(cx - 9, cy - 9, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, "x100");
+  makeText(cx - 9, cy - 9, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, "x100");
   makeNeedle(rpmNeedle, cx, cy, 19, 2, NEEDLE);
   makeHub(cx, cy, 7);
 }
@@ -87,7 +91,7 @@ static void makeSpeedometer() {
   lv_obj_t* s = makeDial(SPEEDO_X, speedMax / 10 + 1, mph ? 4 : 6, -10);
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
-  makeText(cx - 11, cy + 5, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(cx - 11, cy + 5, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // LCD du bas du cadran : le rapport. Cree avant l'aiguille, qui passe au-dessus
   makeBox(cx - 6, cy + 11, 12, 10, LCD_BG);
@@ -99,21 +103,21 @@ static void makeSpeedometer() {
 
 // Essence et eau : deux quarts de cadran face a face sur le panneau sombre, leurs icones entre les deux
 static void makeGauges() {
-  makeBox(36, 0, 56, 23, PANEL);
+  makeBox(36, 0, 56, 23, panelColor());
   const int size = 2 * GAUGE_RADIUS + 1;
 
   // Echelle tracee de haut en bas (sens horaire) : la reserve est a la fin
   lv_obj_t* fuel = makeScale(FUEL_X - GAUGE_RADIUS, GAUGE_Y - GAUGE_RADIUS, size, FUEL_EMPTY - FUEL_SWEEP + 360, FUEL_SWEEP,
-                             5, 2, 4, 2, WHITE);
+                             5, 2, 4, 2, marks());
   lv_scale_set_range(fuel, 0, 100);
   lv_scale_set_section_range(fuel, addSection(fuel, RED, 0, true), 100 - (int)(FUEL_LOW * 100), 100);
-  makeText(58, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "f");
+  makeText(58, GAUGE_Y + 3, 8, fontIcons, marks(), LV_TEXT_ALIGN_LEFT, "f");
 
   lv_obj_t* water = makeScale(WATER_X - GAUGE_RADIUS, GAUGE_Y - GAUGE_RADIUS, size, WATER_COLD, WATER_SWEEP, 5, 2, 4, 2,
-                              WHITE);
+                              marks());
   lv_scale_set_range(water, (int)WATER_MIN, (int)WATER_MAX);
   lv_scale_set_section_range(water, addSection(water, RED, 0, true), (int)WATER_HOT, (int)WATER_MAX);
-  waterIcon = makeText(65, GAUGE_Y + 3, 8, fontIcons, WHITE, LV_TEXT_ALIGN_LEFT, "e");
+  waterIcon = makeText(65, GAUGE_Y + 3, 8, fontIcons, marks(), LV_TEXT_ALIGN_LEFT, "e");
 
   makeNeedle(fuelNeedle, FUEL_X, GAUGE_Y, GAUGE_RADIUS - 2, 1, NEEDLE);
   makeNeedle(waterNeedle, WATER_X, GAUGE_Y, GAUGE_RADIUS - 2, 1, NEEDLE);
@@ -139,7 +143,7 @@ static void makeLamps() {
 
 static void build() {
   // La plaque argent et le panneau sombre d'abord : les anneaux des cadrans passent devant
-  makeBox(30, 23, 68, 41, PLATE);
+  makeBox(30, 23, 68, 41, plate());
   makeGauges();
   makeTach();
   makeSpeedometer();
@@ -172,7 +176,7 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   setTextColor(gearText, shift || d.gear < 0 ? RED : LCD_TEXT);
 
   bool waterHot = d.waterTemp >= WATER_HOT, oilHot = d.oilTemp >= OIL_HOT;
-  setTextColor(waterIcon, waterHot ? RED : WHITE);
+  setTextColor(waterIcon, waterHot ? RED : marks());
   setTextColor(lampStop, waterHot || oilHot ? RED : OFF);
   setTextColor(lampFuel, d.fuel < FUEL_LOW ? AMBER : OFF);
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : OFF);
@@ -187,6 +191,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Clio
 
-const Layout CLIO = {"renault-clio-2-rs", {"Renault Clio 2 RS", "Renault Clio 2 RS"}, Clio::build, Clio::render, Clio::reset};
+const Layout CLIO = {"renault-clio-2-rs", {"Renault Clio 2 RS", "Renault Clio 2 RS"}, Clio::build, Clio::render, Clio::reset, true};
 
 }  // namespace Dashboard

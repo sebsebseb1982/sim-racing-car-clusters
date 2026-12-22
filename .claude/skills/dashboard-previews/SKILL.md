@@ -12,6 +12,10 @@ Les images `docs/<id>.png` du README sont produites par `tools/preview/` : le co
 Le même script réécrit `src/web-previews.h` (les images 128×64 en PNG, embarquées pour la page
 web de la carte), toujours pour tous les cadrans. Ce fichier généré se commite avec le reste.
 
+Les cadrans qui ont un éclairage de nuit (`Layout::nightMode`) ont une seconde image,
+`docs/<id>-night.png`, avec les feux de route allumés (option `--night` de l'aperçu). Elle n'est pas
+dans `src/web-previews.h`. Ses images brutes sont dans `tools/preview/build/frames/night/`.
+
 Les cadrans existent en anglais (langue par défaut) et en français (`I18n::tr` dans le code), en
 unités métriques (par défaut) et impériales (`Units::` dans le code : mph, miles, °F, psi).
 `docs/` est en anglais et en métrique. `src/web-previews.h` contient l'image par défaut de chaque
@@ -53,7 +57,7 @@ sont recompilés. Un identifiant inconnu est refusé avec la liste des identifia
 
 Ouvrir chaque PNG généré avec l'outil Read et le comparer au code du cadran et aux données de
 `drivingData()` (3e, 112 km/h, 5 600 tr/min, turbo 0,8 bar, eau 92 °C, huile 72 °C, essence 62 %,
-clignotant gauche, feux de route et TC allumés ; heure fixée à 14:32 par `compat/compat.h`).
+clignotant gauche et TC allumés, plus les feux de route sur les images de nuit ; heure fixée à 14:32 par `compat/compat.h`).
 Chercher :
 
 - du texte coupé, des chiffres qui se chevauchent ou qui sortent de leur fenêtre ;
@@ -75,7 +79,8 @@ réelle est donc moins saturée.
 ## 4. Mettre le README à jour
 
 Le `README.md` a une section par cadran dans « Les cadrans », dans l'ordre de `LAYOUTS` :
-un titre `###` avec le nom de la page web, l'image `![Nom](docs/<id>.png)`, puis une description
+un titre `###` avec le nom de la page web, l'image `![Nom](docs/<id>.png)`, celle de nuit
+`![Nom, de nuit](docs/<id>-night.png)` s'il y en a une, puis une description
 de ce que montre le cadran.
 
 - **Cadran ajouté** : ajouter sa section, à sa place dans l'ordre, en décrivant ce que montre

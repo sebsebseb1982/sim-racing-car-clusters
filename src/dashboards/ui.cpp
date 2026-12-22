@@ -12,6 +12,8 @@
 namespace Dashboard {
 namespace Ui {
 
+bool night = false;
+
 // ---- Polices Adafruit GFX utilisees par LVGL ----
 
 static bool glyphInfo(const lv_font_t* font, lv_font_glyph_dsc_t* out, uint32_t letter, uint32_t) {

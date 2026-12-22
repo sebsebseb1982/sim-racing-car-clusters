@@ -1,4 +1,5 @@
-"""Genere les apercus des tableaux de bord (docs/<id>.png) a partir du vrai code des cadrans,
+"""Genere les apercus des tableaux de bord (docs/<id>.png, et docs/<id>-night.png pour ceux qui ont un
+eclairage de nuit) a partir du vrai code des cadrans,
 ainsi que src/web-previews.h : les memes images en 128x64, embarquees pour la page web.
 docs/ est en anglais et en unites metriques (les reglages par defaut) ; la page web a aussi
 les images dans les autres langues et unites, quand elles sont differentes.
@@ -208,20 +209,26 @@ def main():
         cmd = [str(exe), str(out), "--lang", lang, "--units", units]
         if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode != 0:
             sys.exit(1)
+    # Eclairage de nuit : pour docs/ seulement, la page web montre les cadrans de jour
+    night = frames / "night"
+    night.mkdir()
+    if subprocess.run([str(exe), str(night), "--night"], stdout=subprocess.DEVNULL).returncode != 0:
+        sys.exit(1)
     docs_frames = variant_dir(frames, *VARIANTS[0])
     known = sorted(ppm.stem for ppm in docs_frames.glob("*.ppm"))
     unknown = [i for i in args.ids if i not in known]
     if unknown:
         sys.exit("Tableau inconnu : %s. Identifiants : %s" % (", ".join(unknown), " ".join(known)))
     DOCS.mkdir(exist_ok=True)
-    for ppm in sorted(docs_frames.glob("*.ppm")):
-        if args.ids and ppm.stem not in args.ids:
-            continue
-        width, height, pixels = read_ppm(ppm)
-        out_w, out_h, rows = render_leds(width, height, pixels)
-        png = DOCS / (ppm.stem + ".png")
-        write_png(png, out_w, out_h, rows)
-        print(png.relative_to(ROOT))
+    for folder, suffix in ((docs_frames, ""), (night, "-night")):
+        for ppm in sorted(folder.glob("*.ppm")):
+            if args.ids and ppm.stem not in args.ids:
+                continue
+            width, height, pixels = read_ppm(ppm)
+            out_w, out_h, rows = render_leds(width, height, pixels)
+            png = DOCS / (ppm.stem + suffix + ".png")
+            write_png(png, out_w, out_h, rows)
+            print(png.relative_to(ROOT))
     write_web_header(frames)
 
 

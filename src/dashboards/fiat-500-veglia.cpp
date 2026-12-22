@@ -13,14 +13,18 @@ namespace Dashboard {
 namespace Fiat500 {
 using namespace Ui;
 
-static const uint32_t RING = 0x202C3C;   // anneau bleu nuit
-static const uint32_t CHROME = 0xA0A0A0;
-static const uint32_t CREAM = 0xE0D4A8;
-static const uint32_t DIGITS = 0xFFF8E0;   // chiffres de l'anneau, presque blancs
 static const uint32_t INK = 0x000000;    // graduations et texte sur le fond creme
 static const uint32_t NEEDLE = 0xFF3020;
-static const uint32_t ODO_BG = 0x000000, ODO_TENTH = 0xA01818;
+static const uint32_t ODO_BG = 0x000000;
 static const uint32_t LAMP_OFF = 0x101418;
+
+// Couleurs de jour et de nuit : la nuit, une simple ampoule eclaire le cadran d'une lueur jaune chaud
+static uint32_t drumText() { return dayNight(WHITE, 0xFFC060); }  // chiffres du compteur kilometrique
+static uint32_t ring() { return dayNight(0x202C3C, 0x080808); }  // anneau bleu nuit
+static uint32_t chrome() { return dayNight(0xA0A0A0, 0x302818); }
+static uint32_t cream() { return dayNight(0xE0D4A8, 0xC07818); }
+static uint32_t digits() { return dayNight(0xFFF8E0, 0xE09830); }  // chiffres de l'anneau, presque blancs
+static uint32_t odoTenthBg() { return dayNight(0xA01818, 0x801000); }
 
 static const int CX = 64, CY = 32;          // centre du compteur, a cheval sur les deux dalles
 static const int SIZE = 64, FACE = 36;      // diametres de l'anneau et du fond creme
@@ -51,14 +55,14 @@ static void build() {
   bool mph = Units::imperial();
   speedMax = mph ? 80 : 120;
 
-  makeDisc(CX - SIZE / 2, CY - SIZE / 2, SIZE, RING, 1, CHROME);
-  makeDisc(CX - FACE / 2, CY - FACE / 2, FACE, CREAM, 0, 0);
+  makeDisc(CX - SIZE / 2, CY - SIZE / 2, SIZE, ring(), 1, chrome());
+  makeDisc(CX - FACE / 2, CY - FACE / 2, FACE, cream(), 0, 0);
 
   // Graduations noires au bord du fond creme, une tous les 10 km/h ou 10 mph
   makeScale(CX - FACE / 2, CY - FACE / 2, FACE, START, SWEEP, mph ? 9 : 13, 2, 4, 2, INK);
 
   // Chiffres creme sur l'anneau : echelle sans graduations visibles
-  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, mph ? 5 : 7, 1, 0, 0, DIGITS);
+  lv_obj_t* labels = makeScale(CX - SIZE / 2, CY - SIZE / 2, SIZE, START, SWEEP, mph ? 5 : 7, 1, 0, 0, digits());
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_INDICATOR);
   lv_obj_set_style_line_opa(labels, LV_OPA_TRANSP, LV_PART_ITEMS);
   lv_obj_set_style_pad_radial(labels, -7, LV_PART_INDICATOR);  // centre des chiffres a 26 px du centre
@@ -76,9 +80,9 @@ static void build() {
 
   // Compteur kilometrique : quatre tambours blancs et les dixiemes sur fond rouge
   makeBox(CX - 11, 20, 22, 7, ODO_BG);
-  makeBox(CX + 6, 20, 5, 7, ODO_TENTH);
-  odoText = makeText(CX - 10, 21, 16, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0000");
-  odoTenth = makeText(CX + 7, 21, 4, fontTiny, WHITE, LV_TEXT_ALIGN_LEFT, "0");
+  makeBox(CX + 6, 20, 5, 7, odoTenthBg());
+  odoText = makeText(CX - 10, 21, 16, fontTiny, drumText(), LV_TEXT_ALIGN_LEFT, "0000");
+  odoTenth = makeText(CX + 7, 21, 4, fontTiny, drumText(), LV_TEXT_ALIGN_LEFT, "0");
   makeText(CX - 8, 40, 16, fontTiny, INK, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Voyants, de gauche a droite comme sur la 500 : feux, generateur, essence, huile
@@ -126,6 +130,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Fiat500
 
-const Layout FIAT_500 = {"fiat-500-veglia", {"Fiat 500 (Veglia)", "Fiat 500 (Veglia)"}, Fiat500::build, Fiat500::render, Fiat500::reset};
+const Layout FIAT_500 = {"fiat-500-veglia", {"Fiat 500 (Veglia)", "Fiat 500 (Veglia)"}, Fiat500::build, Fiat500::render, Fiat500::reset, true};
 
 }  // namespace Dashboard

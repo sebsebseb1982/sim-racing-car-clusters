@@ -17,7 +17,12 @@ enum Light : uint32_t {
   LIGHT_OIL = 1 << 8,
   LIGHT_BATTERY = 1 << 9,
   LIGHT_ABS = 1 << 10,
+  // Feux de croisement : absents du paquet de BeamNG, ajoutes par le mod de tools/beamng-mod
+  LIGHT_LOWBEAM = 1 << 14,
 };
+
+// Phares allumes, croisement ou route. Sans le mod, le jeu ne signale que les feux de route
+inline bool headlightsOn(uint32_t lights) { return lights & (LIGHT_LOWBEAM | LIGHT_FULLBEAM); }
 
 struct Data {
   int gear;         // -1 = marche arriere, 0 = point mort, 1 = premiere...

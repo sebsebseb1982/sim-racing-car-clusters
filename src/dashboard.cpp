@@ -56,6 +56,13 @@ void begin() {
 }
 
 void render(const OutGauge::Data& data, uint32_t nowMs) {
+  // Phares allumes ou eteints : le tableau est recree avec ses autres couleurs (compteurs de trajet et
+  // regime maximal sont conserves)
+  bool night = OutGauge::headlightsOn(data.lights);
+  if (night != Ui::night) {
+    Ui::night = night;
+    if (LAYOUTS[active]->nightMode) build(active);
+  }
   LAYOUTS[active]->render(data, nowMs);
   lv_refr_now(screen);
 }

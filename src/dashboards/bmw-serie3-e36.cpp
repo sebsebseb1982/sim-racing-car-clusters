@@ -13,15 +13,19 @@ namespace Dashboard {
 namespace E36 {
 using namespace Ui;
 
-static const uint32_t PANEL = 0x202020;  // planche grise
 static const uint32_t FACE = 0x000000;
-static const uint32_t RING = 0x606060;
-static const uint32_t NEEDLE = 0xFFFFFF;
 static const uint32_t HUB = 0x000000;
-static const uint32_t HUB_RING = 0x505050;
 static const uint32_t STRIP = 0x000000;  // fenetres des voyants
 static const uint32_t LCD_BG = 0x140800;
 static const uint32_t LCD_TEXT = 0xFF6000;
+
+// Couleurs de jour et de nuit : la nuit, l'eclairage orange de BMW traverse graduations et chiffres
+static uint32_t marks() { return dayNight(WHITE, 0xFF6000); }  // graduations et chiffres
+static uint32_t faint() { return dayNight(GREY, 0x803000); }  // unites et icones
+static uint32_t panelColor() { return dayNight(0x202020, 0x080604); }  // planche grise
+static uint32_t ring() { return dayNight(0x606060, 0x281810); }
+static uint32_t needleColor() { return dayNight(0xFFFFFF, 0xFFA040); }
+static uint32_t hubRing() { return dayNight(0x505050, 0x281810); }
 
 // Geometrie (pixels) ; angles en degres, 0 = 3 heures, sens horaire
 static const int BIG_SIZE = 54, BIG_Y = 0;
@@ -47,7 +51,7 @@ static lv_obj_t *signalLeft, *signalRight, *fullBeam, *handbrake, *lampAbs, *lam
 
 static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
-static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 1, HUB_RING); }
+static void makeHub(int cx, int cy, int size) { makeDisc(cx - size / 2, cy - size / 2, size, HUB, 1, hubRing()); }
 
 static void makeSpeedometer() {
   // Une grande graduation tous les 20 km/h ou 20 mph, un chiffre sur deux : 20, 60, 100... comme sur la
@@ -57,43 +61,43 @@ static void makeSpeedometer() {
   const int cx = SPEEDO_X + BIG_SIZE / 2, cy = BIG_Y + BIG_SIZE / 2;
   bool mph = Units::imperial();
   speedMax = mph ? 140 : 220;
-  makeDisc(SPEEDO_X, BIG_Y, BIG_SIZE, FACE, 1, RING);
+  makeDisc(SPEEDO_X, BIG_Y, BIG_SIZE, FACE, 1, ring());
   lv_obj_t* s =
-      makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, SPEEDO_START, SPEEDO_SWEEP, speedMax / 10 + 1, 2, 4, 2, WHITE);
+      makeScale(SPEEDO_X, BIG_Y, BIG_SIZE, SPEEDO_START, SPEEDO_SWEEP, speedMax / 10 + 1, 2, 4, 2, marks());
   lv_scale_set_range(s, 0, speedMax);
   lv_scale_set_text_src(s, mph ? LABELS_MPH : LABELS);
   lv_scale_set_label_show(s, true);
   lv_obj_set_style_pad_radial(s, -9, LV_PART_INDICATOR);
-  makeText(cx - 8, cy - 11, 16, fontTiny, GREY, LV_TEXT_ALIGN_CENTER, Units::speedUnit());
+  makeText(cx - 8, cy - 11, 16, fontTiny, faint(), LV_TEXT_ALIGN_CENTER, Units::speedUnit());
 
   // Totaliseur dans le bas du cadran
   makeBox(cx - 12, 43, 24, 8, LCD_BG);
   odoText = makeText(cx - 12, 44, 23, fontTiny, LCD_TEXT, LV_TEXT_ALIGN_RIGHT, "0.0");
 
-  makeNeedle(speedNeedle, cx, cy, 22, 2, NEEDLE);
+  makeNeedle(speedNeedle, cx, cy, 22, 2, needleColor());
   makeHub(cx, cy, 9);
 }
 
 static void makeClock() {
   static const char* LABELS[] = {"12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", nullptr};
   const int cx = CLOCK_X + BIG_SIZE / 2, cy = BIG_Y + BIG_SIZE / 2;
-  makeDisc(CLOCK_X, BIG_Y, BIG_SIZE, FACE, 1, RING);
+  makeDisc(CLOCK_X, BIG_Y, BIG_SIZE, FACE, 1, ring());
   // Douze graduations sur 330 degres : la treizieme retomberait sur 12 heures
-  lv_obj_t* s = makeScale(CLOCK_X, BIG_Y, BIG_SIZE, CLOCK_START, 330, 12, 1, 4, 4, WHITE);
+  lv_obj_t* s = makeScale(CLOCK_X, BIG_Y, BIG_SIZE, CLOCK_START, 330, 12, 1, 4, 4, marks());
   lv_scale_set_range(s, 0, 11);
   lv_scale_set_text_src(s, LABELS);
   lv_scale_set_label_show(s, true);
   lv_obj_set_style_pad_radial(s, -9, LV_PART_INDICATOR);
-  makeNeedle(hourHand, cx, cy, 13, 2, NEEDLE);
-  makeNeedle(minuteHand, cx, cy, 21, 2, NEEDLE);
+  makeNeedle(hourHand, cx, cy, 13, 2, needleColor());
+  makeNeedle(minuteHand, cx, cy, 21, 2, needleColor());
   makeHub(cx, cy, 9);
 }
 
 // Petit cadran : arc en haut, aiguille depuis le centre
 static lv_obj_t* makeSmallDial(int x, int ticks, Needle& needle) {
-  makeDisc(x, SMALL_Y, SMALL_SIZE, FACE, 1, RING);
-  lv_obj_t* s = makeScale(x, SMALL_Y, SMALL_SIZE, SMALL_START, SMALL_SWEEP, ticks, 1, 3, 3, WHITE);
-  makeNeedle(needle, x + SMALL_SIZE / 2, SMALL_Y + SMALL_SIZE / 2, 8, 1, NEEDLE);
+  makeDisc(x, SMALL_Y, SMALL_SIZE, FACE, 1, ring());
+  lv_obj_t* s = makeScale(x, SMALL_Y, SMALL_SIZE, SMALL_START, SMALL_SWEEP, ticks, 1, 3, 3, marks());
+  makeNeedle(needle, x + SMALL_SIZE / 2, SMALL_Y + SMALL_SIZE / 2, 8, 1, needleColor());
   return s;
 }
 
@@ -101,7 +105,7 @@ static void makeFuel() {
   // Graduations 0, 15, 30, 45 et 60 litres
   lv_obj_t* s = makeSmallDial(FUEL_X, 5, fuelNeedle);
   // Apres le cadran, dont le disque la cacherait
-  fuelIcon = makeText(FUEL_X + 6, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "f");
+  fuelIcon = makeText(FUEL_X + 6, SMALL_Y + 12, 8, fontIcons, faint(), LV_TEXT_ALIGN_LEFT, "f");
   lv_scale_set_section_range(s, addSection(s, RED, 2, true), 0, (int)(FUEL_LOW * 100));
   makeHub(FUEL_X + SMALL_SIZE / 2, SMALL_Y + SMALL_SIZE / 2, 3);
 }
@@ -109,7 +113,7 @@ static void makeFuel() {
 static void makeWater() {
   lv_obj_t* s = makeSmallDial(WATER_X, 3, waterNeedle);
   // Apres le cadran, dont le disque la cacherait
-  waterIcon = makeText(WATER_X + 7, SMALL_Y + 12, 8, fontIcons, GREY, LV_TEXT_ALIGN_LEFT, "e");
+  waterIcon = makeText(WATER_X + 7, SMALL_Y + 12, 8, fontIcons, faint(), LV_TEXT_ALIGN_LEFT, "e");
   lv_scale_set_range(s, (int)WATER_MIN, (int)WATER_MAX);
   // Repere bleu (froid) et rouge (chaud) aux deux bouts, comme sur la voiture
   lv_scale_set_section_range(s, addSection(s, BLUE, 2, false), (int)WATER_MIN, (int)WATER_MIN + 12);
@@ -118,7 +122,7 @@ static void makeWater() {
 }
 
 static void build() {
-  lv_obj_t* panel = makeBox(0, 0, 128, 64, PANEL);
+  lv_obj_t* panel = makeBox(0, 0, 128, 64, panelColor());
   lv_obj_set_style_radius(panel, 0, 0);
   makeSpeedometer();
   makeClock();
@@ -195,8 +199,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
   bool shift = (d.lights & OutGauge::LIGHT_SHIFT) && (nowMs / 100) % 2;
   setTextColor(gearText, shift ? LCD_BG : d.gear < 0 ? RED : LCD_TEXT);
 
-  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : GREY);
-  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : GREY);
+  setTextColor(fuelIcon, d.fuel < FUEL_LOW ? AMBER : faint());
+  setTextColor(waterIcon, d.waterTemp >= WATER_HOT ? RED : faint());
 
   setTextColor(signalLeft, d.lights & OutGauge::LIGHT_SIGNAL_L ? GREEN : FACE);
   setTextColor(signalRight, d.lights & OutGauge::LIGHT_SIGNAL_R ? GREEN : FACE);
@@ -210,6 +214,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace E36
 
-const Layout BMW_E36 = {"bmw-serie3-e36", {"BMW E36", "BMW E36"}, E36::build, E36::render, E36::reset};
+const Layout BMW_E36 = {"bmw-serie3-e36", {"BMW E36", "BMW E36"}, E36::build, E36::render, E36::reset, true};
 
 }  // namespace Dashboard
