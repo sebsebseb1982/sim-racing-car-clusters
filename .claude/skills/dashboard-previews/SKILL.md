@@ -36,7 +36,7 @@ Depuis la racine du projet :
 
 ```
 python tools/preview/generate.py            # tous les cadrans
-python tools/preview/generate.py 911 bmw    # seulement ceux-là, pendant la mise au point d'un cadran
+python tools/preview/generate.py porsche-911-996 bmw-serie3-e46    # seulement ceux-là, pendant la mise au point d'un cadran
 ```
 
 `pio run -t previews` fait la même chose que la première commande. La première compilation
@@ -84,7 +84,7 @@ de ce que montre le cadran.
   et mettre à jour ou retirer sa section.
 - **`drivingData()` modifiée** : mettre à jour la phrase qui décrit les données au début de
   « Les cadrans », ainsi que la liste de l'étape 3 ci-dessus.
-- L'image en tête du README est `docs/911.png` ; ne la changer que si l'utilisateur le demande.
+- L'image en tête du README est `docs/porsche-911-996.png` ; ne la changer que si l'utilisateur le demande.
 
 ## 5. Conclure
 

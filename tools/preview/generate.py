@@ -4,7 +4,7 @@ docs/ est en anglais et en unites metriques (les reglages par defaut) ; la page 
 les images dans les autres langues et unites, quand elles sont differentes.
 
     python tools/preview/generate.py            # tous les tableaux
-    python tools/preview/generate.py 911 bmw    # seulement ceux-la (identifiants des Layout)
+    python tools/preview/generate.py porsche-911-996 bmw-serie3-e46    # seulement ceux-la (identifiants des Layout)
     pio run -t previews                         # la meme chose depuis PlatformIO
 
 Il faut CMake, un compilateur C/C++ (Visual Studio, gcc ou clang) et les bibliotheques

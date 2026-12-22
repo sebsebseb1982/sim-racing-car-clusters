@@ -203,6 +203,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Pagani
 
-const Layout PAGANI = {"pagani", {"Pagani Huayra", "Pagani Huayra"}, Pagani::build, Pagani::render, Pagani::reset};
+const Layout PAGANI = {"pagani-huayra", {"Pagani Huayra", "Pagani Huayra"}, Pagani::build, Pagani::render, Pagani::reset};
 
 }  // namespace Dashboard

@@ -10,7 +10,8 @@ namespace Dashboard {
 // Un tableau de bord. Un seul existe a la fois en memoire : build() cree ses objets sur l'ecran
 // LVGL vide, et ils sont tous detruits quand on change de tableau
 struct Layout {
-  const char* id;    // cle enregistree en memoire flash : ne pas la modifier
+  const char* id;    // constructeur-modele-precisions, comme le fichier. Enregistre en flash :
+                     // si on le change, la carte oublie ce choix et revient au premier tableau
   I18n::Text name;   // nom affiche dans l'interface web, dans chaque langue
   void (*build)();
   void (*render)(const OutGauge::Data& data, uint32_t nowMs);
@@ -18,18 +19,18 @@ struct Layout {
 };
 
 extern const Layout SPORT;              // sport.cpp
-extern const Layout PORSCHE_911;        // 911.cpp
-extern const Layout PORSCHE_911_SPEED;  // 911.cpp, vitesse au centre
-extern const Layout BMW;                // bmw.cpp
-extern const Layout BMW_E36;            // e36.cpp
-extern const Layout DIGIFIZ;            // digifiz.cpp
-extern const Layout CORVETTE_C4;        // c4.cpp
-extern const Layout FIAT_500;           // fiat500.cpp
-extern const Layout PAGANI;             // pagani.cpp
-extern const Layout CLIO;               // clio.cpp
-extern const Layout DELTA;              // delta.cpp
-extern const Layout IS300;              // is300.cpp
-extern const Layout ASTRADOME;          // astradome.cpp
+extern const Layout PORSCHE_911;        // porsche-911-996.cpp
+extern const Layout PORSCHE_911_SPEED;  // porsche-911-996.cpp, vitesse au centre
+extern const Layout BMW;                // bmw-serie3-e46.cpp
+extern const Layout BMW_E36;            // bmw-serie3-e36.cpp
+extern const Layout DIGIFIZ;            // volkswagen-golf-mk2-digifiz.cpp
+extern const Layout CORVETTE_C4;        // chevrolet-corvette-c4.cpp
+extern const Layout FIAT_500;           // fiat-500-veglia.cpp
+extern const Layout PAGANI;             // pagani-huayra.cpp
+extern const Layout CLIO;               // renault-clio-2-rs.cpp
+extern const Layout DELTA;              // lancia-delta-integrale.cpp
+extern const Layout IS300;              // lexus-is300.cpp
+extern const Layout ASTRADOME;          // chrysler-astradome.cpp
 
 // Tous les tableaux, dans l'ordre de la page web ; le premier est affiche par defaut.
 // Liste partagee par la carte (dashboard.cpp) et l'apercu sur PC (tools/preview)

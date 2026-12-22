@@ -2,8 +2,9 @@
 #include <string.h>
 #include "ui.h"
 
-// Tableau "BMW" inspire du combine de la M3 E46 : deux grands cadrans gris cercles de chrome (vitesse,
-// regime), deux petits plus bas dans les coins (essence a gauche, eau a droite), aiguilles orange.
+// Tableau "BMW" inspire du combine des E46, avec la zone rouge variable et la temperature d'huile de la M3 :
+// deux grands cadrans gris cercles de chrome (vitesse, regime), deux petits plus bas dans les coins (essence
+// a gauche, eau a droite), aiguilles orange.
 // Dans le compte-tours : la zone rouge et, devant elle, les segments jaunes de la zone rouge variable,
 // allumes moteur froid et qui s'eteignent a mesure que l'huile chauffe ; en bas, la temperature d'huile.
 // LCD rouge en bas au centre : rapport et vitesse.
@@ -203,6 +204,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Bmw
 
-const Layout BMW = {"bmw", {"BMW M3 E46", "BMW M3 E46"}, Bmw::build, Bmw::render, Bmw::reset};
+const Layout BMW = {"bmw-serie3-e46", {"BMW E46", "BMW E46"}, Bmw::build, Bmw::render, Bmw::reset};
 
 }  // namespace Dashboard

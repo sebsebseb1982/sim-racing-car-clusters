@@ -273,6 +273,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace C4
 
-const Layout CORVETTE_C4 = {"c4", {"Chevrolet Corvette C4", "Chevrolet Corvette C4"}, C4::build, C4::render, C4::reset};
+const Layout CORVETTE_C4 = {"chevrolet-corvette-c4", {"Chevrolet Corvette C4", "Chevrolet Corvette C4"}, C4::build, C4::render, C4::reset};
 
 }  // namespace Dashboard

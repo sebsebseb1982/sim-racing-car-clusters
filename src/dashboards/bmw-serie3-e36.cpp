@@ -207,6 +207,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace E36
 
-const Layout BMW_E36 = {"e36", {"BMW E36", "BMW E36"}, E36::build, E36::render, E36::reset};
+const Layout BMW_E36 = {"bmw-serie3-e36", {"BMW E36", "BMW E36"}, E36::build, E36::render, E36::reset};
 
 }  // namespace Dashboard

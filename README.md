@@ -2,7 +2,7 @@
 
 Combinés d'instruments de voiture pour simulateur de course, affichés sur deux dalles LED 64×64 pilotées par un ESP32. Le jeu (BeamNG.drive) envoie sa télémétrie en WiFi, et l'ESP32 dessine en direct compte-tours, vitesse, rapport engagé, jauges et voyants. On choisit depuis une page web le cadran, la luminosité, la langue (anglais par défaut, ou français), les unités (métriques par défaut, ou impériales) et le réglage de l'heure.
 
-![Tableau 911](docs/911.png)
+![Tableau 911](docs/porsche-911-996.png)
 
 ## Les cadrans
 
@@ -20,7 +20,7 @@ Un compte-tours à aiguille sur la dalle de gauche, avec le rapport engagé en g
 
 ### Porsche 911 996
 
-![Porsche 911 996](docs/911.png)
+![Porsche 911 996](docs/porsche-911-996.png)
 
 Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent, le grand au centre et devant, avec des aiguilles orange.
 
@@ -30,21 +30,21 @@ Inspiré du combiné de la Porsche 996 : trois cadrans noirs qui se chevauchent,
 
 ### Porsche 911 996 (vitesse au centre)
 
-![Porsche 911 996 (vitesse au centre)](docs/911-speed.png)
+![Porsche 911 996 (vitesse au centre)](docs/porsche-911-996-speed.png)
 
 Le même tableau avec les deux grands cadrans échangés : la vitesse au centre, le régime à gauche.
 
-### BMW M3 E46
+### BMW E46
 
-![BMW M3 E46](docs/bmw.png)
+![BMW E46](docs/bmw-serie3-e46.png)
 
-Inspiré du combiné de la M3 E46 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
+Inspiré du combiné des E46, avec la zone rouge variable et la température d'huile de la M3 : deux grands cadrans gris cerclés de chrome, deux petits dans les coins du bas (essence à gauche, eau à droite) et un LCD rouge au centre pour le rapport et la vitesse.
 
 Dans le compte-tours, devant la zone rouge, des segments jaunes indiquent la **zone rouge variable** : huile à 50 °C ou moins, ils couvrent 40 % du régime maximal, puis s'éteignent au fur et à mesure que l'huile chauffe (plus aucun à 110 °C). Sur l'image, l'huile est à 72 °C. La petite jauge dans le bas du compte-tours est la température d'huile.
 
 ### BMW E36
 
-![BMW E36](docs/e36.png)
+![BMW E36](docs/bmw-serie3-e36.png)
 
 Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à aiguilles à la place du compte-tours : deux grands cadrans noirs, deux petits plus bas dans les coins, graduations, chiffres et aiguilles blancs.
 
@@ -56,7 +56,7 @@ Inspiré du combiné des E36 de base (316i, 318i), qui avaient une horloge à ai
 
 ### Volkswagen Golf MK2 (Digifiz)
 
-![Volkswagen Golf MK2 (Digifiz)](docs/digifiz.png)
+![Volkswagen Golf MK2 (Digifiz)](docs/volkswagen-golf-mk2-digifiz.png)
 
 Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert où les segments éteints restent visibles en fantôme.
 
@@ -67,7 +67,7 @@ Inspiré des combinés numériques VDO des Golf 2 GTI. C'est un afficheur vert o
 
 ### Chevrolet Corvette C4
 
-![Chevrolet Corvette C4](docs/c4.png)
+![Chevrolet Corvette C4](docs/chevrolet-corvette-c4.png)
 
 Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregraphes faits de fines barres horizontales qui montent en penchant vers la droite, et des chiffres orange dont les segments éteints restent visibles en fantôme.
 
@@ -77,7 +77,7 @@ Inspiré du combiné à cristaux liquides de la Corvette C4 (1984) : des barregr
 
 ### Fiat 500 (Veglia)
 
-![Fiat 500 (Veglia)](docs/fiat500.png)
+![Fiat 500 (Veglia)](docs/fiat-500-veglia.png)
 
 Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les voitures anciennes : un seul compteur rond au centre, sans compte-tours, rapport ni jauges.
 
@@ -88,7 +88,7 @@ Inspiré du compteur Veglia de la Fiat 500, et volontairement simple, pour les v
 
 ### Pagani Huayra
 
-![Pagani Huayra](docs/pagani.png)
+![Pagani Huayra](docs/pagani-huayra.png)
 
 Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec chiffres et graduations vert d'eau. Les aiguilles sont chromées, à pointe rouge, et reposent à 6 heures.
 
@@ -99,7 +99,7 @@ Inspiré du combiné de la Pagani Huayra : deux cadrans cerclés de chrome, avec
 
 ### Renault Clio 2 RS
 
-![Renault Clio 2 RS](docs/clio.png)
+![Renault Clio 2 RS](docs/renault-clio-2-rs.png)
 
 Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau argent, avec des aiguilles rouges qui partent de 7 heures.
 
@@ -110,7 +110,7 @@ Inspiré du combiné de la Clio 2 RS : deux cadrans noirs dans un épais anneau 
 
 ### Lancia Delta Integrale
 
-![Lancia Delta Integrale](docs/delta.png)
+![Lancia Delta Integrale](docs/lancia-delta-integrale.png)
 
 Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche grise, des cadrans noirs, et des graduations, chiffres et aiguilles jaunes.
 
@@ -122,7 +122,7 @@ Inspiré du combiné Veglia Borletti de la Delta HF Integrale : une planche gris
 
 ### Lexus IS 300
 
-![Lexus IS 300](docs/is300.png)
+![Lexus IS 300](docs/lexus-is300.png)
 
 Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent, des cadrans anthracite et des aiguilles rouges, avec un grand compteur qui passe devant les deux autres cadrans.
 
@@ -133,7 +133,7 @@ Inspiré du combiné « chronographe » de la Lexus IS 300 : une planche argent,
 
 ### Chrysler AstraDome
 
-![Chrysler AstraDome](docs/astradome.png)
+![Chrysler AstraDome](docs/chrysler-astradome.png)
 
 Inspiré de l'AstraDome, le combiné en forme de bulle des Chrysler de 1960 à 1962, vu de nuit : son éclairage électroluminescent turquoise sur fond noir, avec de petits index rose orangé.
 
@@ -250,7 +250,7 @@ Les images de `docs/` sont en anglais et en unités métriques. Le même script 
 ```
 pio pkg install                            # une fois : télécharge LVGL et Adafruit GFX
 python tools/preview/generate.py           # écrit docs/<identifiant>.png pour chaque cadran, et src/web-previews.h
-python tools/preview/generate.py 911 bmw   # seulement ces cadrans dans docs/ (src/web-previews.h : tous)
+python tools/preview/generate.py porsche-911-996 bmw-serie3-e46   # seulement ces cadrans dans docs/ (src/web-previews.h : tous)
 ```
 
 La commande `pio run -t previews` fait la même chose. On la trouve aussi dans la barre latérale de PlatformIO : *Project Tasks › esp32-dev › Custom › Apercus des cadrans*.
@@ -266,7 +266,7 @@ Il faut CMake et un compilateur C/C++ : Visual Studio sous Windows, gcc ou clang
 | [src/main.cpp](src/main.cpp) | Initialisation des dalles, messages de démarrage et d'attente, boucle principale |
 | [src/outgauge.h](src/outgauge.h), [outgauge.cpp](src/outgauge.cpp), [outgauge-decode.cpp](src/outgauge-decode.cpp) | Réception et décodage de la télémétrie du jeu |
 | [src/dashboard.h](src/dashboard.h), [dashboard.cpp](src/dashboard.cpp) | Liaison LVGL ↔ dalles, liste des cadrans, choix enregistré en flash |
-| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `911`, `bmw`, `e36`, `digifiz`, `c4`, `fiat500`, `pagani`, `clio`, `delta`, `is300`, `astradome`) et les outils communs (`ui`) |
+| [src/dashboards/](src/dashboards/) | Les cadrans (`sport`, `porsche-911-996`, `bmw-serie3-e46`, `bmw-serie3-e36`, `volkswagen-golf-mk2-digifiz`, `chevrolet-corvette-c4`, `fiat-500-veglia`, `pagani-huayra`, `renault-clio-2-rs`, `lancia-delta-integrale`, `lexus-is300`, `chrysler-astradome`) et les outils communs (`ui`) |
 | [src/web.cpp](src/web.cpp) | Page web de choix du cadran, de la luminosité, de la langue, des unités et de l'heure (port 80) |
 | [src/i18n.h](src/i18n.h), [i18n.cpp](src/i18n.cpp) | Langue des textes (anglais ou français), enregistrée en flash |
 | [src/units.h](src/units.h), [units.cpp](src/units.cpp) | Unités affichées (métriques ou impériales) et conversions, enregistrées en flash |

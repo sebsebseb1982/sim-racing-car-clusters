@@ -226,6 +226,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Is300
 
-const Layout IS300 = {"is300", {"Lexus IS 300", "Lexus IS 300"}, Is300::build, Is300::render, Is300::reset};
+const Layout IS300 = {"lexus-is300", {"Lexus IS 300", "Lexus IS 300"}, Is300::build, Is300::render, Is300::reset};
 
 }  // namespace Dashboard

@@ -239,6 +239,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Delta
 
-const Layout DELTA = {"delta", {"Lancia Delta Integrale", "Lancia Delta Integrale"}, Delta::build, Delta::render, Delta::reset};
+const Layout DELTA = {"lancia-delta-integrale", {"Lancia Delta Integrale", "Lancia Delta Integrale"}, Delta::build, Delta::render, Delta::reset};
 
 }  // namespace Dashboard

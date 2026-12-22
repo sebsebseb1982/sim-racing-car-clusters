@@ -184,6 +184,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Clio
 
-const Layout CLIO = {"clio", {"Renault Clio 2 RS", "Renault Clio 2 RS"}, Clio::build, Clio::render, Clio::reset};
+const Layout CLIO = {"renault-clio-2-rs", {"Renault Clio 2 RS", "Renault Clio 2 RS"}, Clio::build, Clio::render, Clio::reset};
 
 }  // namespace Dashboard

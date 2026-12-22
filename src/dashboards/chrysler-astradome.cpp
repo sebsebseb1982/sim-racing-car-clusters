@@ -209,6 +209,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace AstraDome
 
-const Layout ASTRADOME = {"astradome", {"Chrysler AstraDome", "Chrysler AstraDome"}, AstraDome::build, AstraDome::render, AstraDome::reset};
+const Layout ASTRADOME = {"chrysler-astradome", {"Chrysler AstraDome", "Chrysler AstraDome"}, AstraDome::build, AstraDome::render, AstraDome::reset};
 
 }  // namespace Dashboard

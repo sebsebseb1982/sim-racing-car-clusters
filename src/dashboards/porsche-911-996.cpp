@@ -211,8 +211,8 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Porsche911
 
-const Layout PORSCHE_911 = {"911", {"Porsche 911 996", "Porsche 911 996"}, Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset};
-const Layout PORSCHE_911_SPEED = {"911-speed", {"Porsche 911 996 (speed in the center)", "Porsche 911 996 (vitesse au centre)"}, Porsche911::buildSpeedCenter,
+const Layout PORSCHE_911 = {"porsche-911-996", {"Porsche 911 996", "Porsche 911 996"}, Porsche911::buildTachCenter, Porsche911::render, Porsche911::reset};
+const Layout PORSCHE_911_SPEED = {"porsche-911-996-speed", {"Porsche 911 996 (speed in the center)", "Porsche 911 996 (vitesse au centre)"}, Porsche911::buildSpeedCenter,
                                   Porsche911::render, Porsche911::reset};
 
 }  // namespace Dashboard

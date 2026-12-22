@@ -115,6 +115,6 @@ static void render(const OutGauge::Data& d, uint32_t nowMs) {
 
 }  // namespace Fiat500
 
-const Layout FIAT_500 = {"fiat500", {"Fiat 500 (Veglia)", "Fiat 500 (Veglia)"}, Fiat500::build, Fiat500::render, Fiat500::reset};
+const Layout FIAT_500 = {"fiat-500-veglia", {"Fiat 500 (Veglia)", "Fiat 500 (Veglia)"}, Fiat500::build, Fiat500::render, Fiat500::reset};
 
 }  // namespace Dashboard
